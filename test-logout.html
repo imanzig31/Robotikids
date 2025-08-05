@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Logout</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-md mx-auto bg-white rounded-lg shadow-lg p-6">
+        <h1 class="text-2xl font-bold mb-4">Test del Botón Logout</h1>
+        
+        <!-- Simulación del menú de usuario -->
+        <div class="relative">
+            <button id="userMenuBtn" class="bg-blue-500 text-white px-4 py-2 rounded cursor-pointer">
+                Menú Usuario ▼
+            </button>
+            
+            <div id="userMenu" class="absolute top-full mt-2 bg-white border rounded shadow-lg min-w-48 hidden">
+                <button id="progressBtn" class="w-full text-left px-4 py-3 hover:bg-gray-100 cursor-pointer border-b">
+                    📊 Ver Progreso
+                </button>
+                <button id="logoutBtn" class="w-full text-left px-4 py-3 hover:bg-gray-100 text-red-600 cursor-pointer">
+                    🚪 Cerrar Sesión
+                </button>
+            </div>
+        </div>
+        
+        <div id="output" class="mt-4 p-4 bg-gray-100 rounded">
+            <p>Logs aparecerán aquí...</p>
+        </div>
+    </div>
+    
+    <script>
+        const output = document.getElementById('output');
+        const userMenuBtn = document.getElementById('userMenuBtn');
+        const userMenu = document.getElementById('userMenu');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const progressBtn = document.getElementById('progressBtn');
+        
+        function log(message) {
+            output.innerHTML += '<p>' + message + '</p>';
+            console.log(message);
+        }
+        
+        log('Elementos encontrados:');
+        log('userMenuBtn: ' + (userMenuBtn ? 'SÍ' : 'NO'));
+        log('userMenu: ' + (userMenu ? 'SÍ' : 'NO'));
+        log('logoutBtn: ' + (logoutBtn ? 'SÍ' : 'NO'));
+        log('progressBtn: ' + (progressBtn ? 'SÍ' : 'NO'));
+        
+        // Menú toggle
+        userMenuBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            userMenu.classList.toggle('hidden');
+            log('Menú toggled');
+        });
+        
+        // Cerrar menú al hacer clic fuera
+        document.addEventListener('click', function() {
+            userMenu.classList.add('hidden');
+        });
+        
+        // Logout
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                log('¡LOGOUT CLICKEADO!');
+                userMenu.classList.add('hidden');
+                alert('Logout funcionando!');
+            });
+        }
+        
+        // Progress
+        if (progressBtn) {
+            progressBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                log('¡PROGRESS CLICKEADO!');
+                userMenu.classList.add('hidden');
+                alert('Progress funcionando!');
+            });
+        }
+    </script>
+</body>
+</html>

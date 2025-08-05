@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programación Interactiva - RobotiKids</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One:wght@400&family=Nunito:wght@400;600;700;800&display=swap');
+        
+        .title-font {
+            font-family: 'Fredoka One', cursive;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .code-editor {
+            font-family: 'Courier New', monospace;
+            background: #1a1a1a;
+            color: #f8f8f2;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .output-panel {
+            background: #2d3748;
+            color: #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            font-family: 'Courier New', monospace;
+            min-height: 120px;
+        }
+        
+        .lesson-card {
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .lesson-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        
+        .bounce-in {
+            animation: bounceIn 1s ease-out;
+        }
+        
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .slide-up {
+            animation: slideUp 0.8s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .syntax-keyword { color: #ff79c6; }
+        .syntax-string { color: #f1fa8c; }
+        .syntax-number { color: #bd93f9; }
+        .syntax-comment { color: #6272a4; }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+    <!-- Header -->
+    <header class="relative z-10 bg-white/10 backdrop-blur-sm border-b border-white/20">
+        <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <img src="Static/img/minticLogo-removebg-preview.png" alt="Mintic Logo" class="w-32 h-24 object-contain">
+                <h1 class="title-font text-2xl text-white">RobotiKids - Programación Interactiva</h1>
+            </div>
+            
+            <button onclick="goToMainMenu()" class="bg-white/20 backdrop-blur-sm rounded-full px-6 py-2 border border-white/30 hover:bg-white/30 transition-colors text-white font-semibold">
+                🏠 Volver al Menú
+            </button>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="container mx-auto px-4 py-8">
+        <div class="text-center mb-12 bounce-in">
+            <h2 class="title-font text-5xl text-white mb-4">💻 ¡Escribe tu Primer Código!</h2>
+            <p class="text-white/90 text-xl">Aprende programación escribiendo código real de forma divertida</p>
+        </div>
+
+        <!-- Selector de Lecciones -->
+        <div class="mb-8">
+            <div class="flex flex-wrap justify-center gap-4">
+                <button onclick="loadLesson(1)" id="lesson1Btn" class="bg-gradient-to-r from-green-400 to-blue-500 text-white px-6 py-3 rounded-xl font-bold hover:from-green-500 hover:to-blue-600 transition-all duration-300">
+                    🌟 Lección 1: Variables
+                </button>
+                <button onclick="loadLesson(2)" id="lesson2Btn" class="bg-gradient-to-r from-purple-400 to-pink-500 text-white px-6 py-3 rounded-xl font-bold hover:from-purple-500 hover:to-pink-600 transition-all duration-300">
+                    🔄 Lección 2: Bucles
+                </button>
+                <button onclick="loadLesson(3)" id="lesson3Btn" class="bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-6 py-3 rounded-xl font-bold hover:from-yellow-500 hover:to-orange-600 transition-all duration-300">
+                    🤔 Lección 3: Condiciones
+                </button>
+            </div>
+        </div>
+
+        <!-- Área de Lección -->
+        <div class="grid lg:grid-cols-2 gap-8 max-w-7xl mx-auto">
+            <!-- Panel de Explicación -->
+            <div class="lesson-card bg-white/15 backdrop-blur-sm rounded-3xl p-8 border border-white/20">
+                <div id="lessonContent">
+                    <h3 class="title-font text-3xl text-white mb-6">🌟 Lección 1: Variables</h3>
+                    <div class="text-white/90 space-y-4">
+                        <p class="text-lg">¡Hola pequeño programador! 👋 Las <strong>variables</strong> son como cajas mágicas donde guardamos información.</p>
+                        <div class="bg-white/10 rounded-xl p-4">
+                            <h4 class="font-bold text-xl mb-2">¿Qué aprenderás?</h4>
+                            <ul class="list-disc list-inside space-y-2">
+                                <li>Cómo crear una variable</li>
+                                <li>Cómo guardar tu nombre en una variable</li>
+                                <li>Cómo mostrar el contenido de una variable</li>
+                            </ul>
+                        </div>
+                        <div class="bg-blue-500/20 rounded-xl p-4">
+                            <h4 class="font-bold text-xl mb-2">💡 Ejemplo:</h4>
+                            <p>Imagina que tienes una caja etiquetada como "mi_nombre". Dentro de esa caja puedes guardar tu nombre, como "Ana" o "Carlos".</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de Código -->
+            <div class="lesson-card bg-white/15 backdrop-blur-sm rounded-3xl p-8 border border-white/20">
+                <h3 class="title-font text-2xl text-white mb-4">✏️ Escribe tu Código</h3>
+                
+                <!-- Editor de Código -->
+                <div class="mb-4">
+                    <label class="block text-white font-bold mb-2">Tu Código:</label>
+                    <textarea id="codeEditor" class="code-editor w-full h-40 resize-none" placeholder="# Escribe tu código aquí...\nmi_nombre = \"Tu Nombre\"\nprint(mi_nombre)"></textarea>
+                </div>
+                
+                <!-- Botones -->
+                <div class="flex gap-4 mb-4">
+                    <button onclick="runCode()" class="bg-green-500 text-white px-6 py-2 rounded-lg font-bold hover:bg-green-600 transition-colors">
+                        ▶️ Ejecutar
+                    </button>
+                    <button onclick="resetCode()" class="bg-gray-500 text-white px-6 py-2 rounded-lg font-bold hover:bg-gray-600 transition-colors">
+                        🔄 Reiniciar
+                    </button>
+                    <button onclick="showHint()" class="bg-yellow-500 text-white px-6 py-2 rounded-lg font-bold hover:bg-yellow-600 transition-colors">
+                        💡 Pista
+                    </button>
+                </div>
+                
+                <!-- Panel de Salida -->
+                <div>
+                    <label class="block text-white font-bold mb-2">Resultado:</label>
+                    <div id="output" class="output-panel">
+                        Presiona "Ejecutar" para ver el resultado de tu código...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progreso -->
+        <div class="mt-12 text-center">
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-6 max-w-md mx-auto">
+                <h4 class="title-font text-xl text-white mb-4">Tu Progreso</h4>
+                <div class="flex justify-center space-x-4">
+                    <div class="text-center">
+                        <div id="progress1" class="w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <span class="text-white font-bold">1</span>
+                        </div>
+                        <p class="text-white/80 text-sm">Variables</p>
+                    </div>
+                    <div class="text-center">
+                        <div id="progress2" class="w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <span class="text-white font-bold">2</span>
+                        </div>
+                        <p class="text-white/80 text-sm">Bucles</p>
+                    </div>
+                    <div class="text-center">
+                        <div id="progress3" class="w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <span class="text-white font-bold">3</span>
+                        </div>
+                        <p class="text-white/80 text-sm">Condiciones</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal de Felicitaciones -->
+    <div id="successModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-3xl p-8 max-w-md mx-4 text-center">
+            <div class="text-6xl mb-4">🎉</div>
+            <h3 class="title-font text-3xl text-purple-600 mb-4">¡Excelente Trabajo!</h3>
+            <p class="text-xl text-gray-700 mb-6">Has completado la lección correctamente. ¡Eres un gran programador!</p>
+            <button onclick="closeSuccessModal()" class="bg-purple-600 text-white px-8 py-3 rounded-lg hover:bg-purple-700 transition-colors font-bold">
+                ¡Continuar!
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Datos de las lecciones
+        const lessons = {
+            1: {
+                title: "🌟 Lección 1: Variables",
+                content: `
+                    <h3 class="title-font text-3xl text-white mb-6">🌟 Lección 1: Variables</h3>
+                    <div class="text-white/90 space-y-4">
+                        <p class="text-lg">¡Hola pequeño programador! 👋 Las <strong>variables</strong> son como cajas mágicas donde guardamos información.</p>
+                        <div class="bg-white/10 rounded-xl p-4">
+                            <h4 class="font-bold text-xl mb-2">¿Qué aprenderás?</h4>
+                            <ul class="list-disc list-inside space-y-2">
+                                <li>Cómo crear una variable</li>
+                                <li>Cómo guardar tu nombre en una variable</li>
+                                <li>Cómo mostrar el contenido de una variable</li>
+                            </ul>
+                        </div>
+                        <div class="bg-blue-500/20 rounded-xl p-4">
+                            <h4 class="font-bold text-xl mb-2">💡 Ejemplo:</h4>
+                            <p>Imagina que tienes una caja etiquetada como "mi_nombre". Dentro de esa caja puedes guardar tu nombre, como "Ana" o "Carlos".</p>
+                        </div>
+                    </div>
+                `,
+                defaultCode: `# ¡Hola! Vamos a crear tu primera variable\nmi_nombre = "Tu Nombre"\nprint(mi_nombre)`,
+                hint: "💡 Pista: Cambia 'Tu Nombre' por tu nombre real entre comillas. Por ejemplo: mi_nombre = 'Ana'",
+                solution: `mi_nombre = "Ana"\nprint(mi_nombre)`
+            },
+            2: {
+                title: "🔄 Lección 2: Bucles",
+                content: `
+                    <h3 class="title-font text-3xl text-white mb-6">🔄 Lección 2: Bucles</h3>
+                    <div class="text-white/90 space-y-4">
+                        <p class="text-lg">¡Los <strong>bucles</strong> son súper útiles! 🔄 Nos permiten repetir acciones muchas veces sin escribir el mismo código una y otra vez.</p>
+                        <div class="bg-white/10 rounded-xl p-4">
+                            <h4 class="font-bold text-xl mb-2">¿Qué aprenderás?</h4>
+                            <ul class="list-disc list-inside space-y-2">
+                                <li>Cómo usar un bucle for</li>
+                                <li>Cómo repetir acciones</li>
+                                <li>Cómo contar del 1 al 5</li>
+                            </ul>
+                        </div>
+                        <div class="bg-purple-500/20 rounded-xl p-4">
+                            <h4 class="font-bold text-xl mb-2">💡 Ejemplo:</h4>
+                            <p>Es como decirle a tu robot: "Camina hacia adelante 5 veces" en lugar de decir "camina, camina, camina, camina, camina".</p>
+                        </div>
+                    </div>
+                `,
+                defaultCode: `# ¡Vamos a contar del 1 al 5!\nfor numero in range(1, 6):\n    print(f"Número: {numero}")`,
+                hint: "💡 Pista: El bucle 'for' repite el código que está indentado (con espacios). Prueba cambiar el 6 por otro número.",
+                solution: `for numero in range(1, 6):\n    print(f"Número: {numero}")`
+            },
+            3: {
+                title: "🤔 Lección 3: Condiciones",
+                content: `
+                    <h3 class="title-font text-3xl text-white mb-6">🤔 Lección 3: Condiciones</h3>
+                    <div class="text-white/90 space-y-4">
+                        <p class="text-lg">¡Las <strong>condiciones</strong> ayudan a nuestro programa a tomar decisiones! 🤔 Es como preguntarle "¿Si llueve, llevo paraguas?"</p>
+                        <div class="bg-white/10 rounded-xl p-4">
+                            <h4 class="font-bold text-xl mb-2">¿Qué aprenderás?</h4>
+                            <ul class="list-disc list-inside space-y-2">
+                                <li>Cómo usar if (si)</li>
+                                <li>Cómo tomar decisiones en código</li>
+                                <li>Cómo comparar números</li>
+                            </ul>
+                        </div>
+                        <div class="bg-yellow-500/20 rounded-xl p-4">
+                            <h4 class="font-bold text-xl mb-2">💡 Ejemplo:</h4>
+                            <p>Si tu edad es mayor a 7 años, el programa dirá "¡Eres mayor!", si no, dirá "¡Eres pequeño!"</p>
+                        </div>
+                    </div>
+                `,
+                defaultCode: `# ¡Vamos a verificar tu edad!\nmi_edad = 8\n\nif mi_edad > 7:\n    print("¡Eres mayor!")\nelse:\n    print("¡Eres pequeño!")`,
+                hint: "💡 Pista: Cambia el número 8 por tu edad real. ¿Qué pasa si cambias el 7 por otro número?",
+                solution: `mi_edad = 8\nif mi_edad > 7:\n    print("¡Eres mayor!")\nelse:\n    print("¡Eres pequeño!")`
+            }
+        };
+
+        let currentLesson = 1;
+        let completedLessons = [];
+
+        // Cargar lección
+        function loadLesson(lessonNumber) {
+            currentLesson = lessonNumber;
+            const lesson = lessons[lessonNumber];
+            
+            // Actualizar contenido
+            document.getElementById('lessonContent').innerHTML = lesson.content;
+            document.getElementById('codeEditor').value = lesson.defaultCode;
+            document.getElementById('output').textContent = 'Presiona "Ejecutar" para ver el resultado de tu código...';
+            
+            // Actualizar botones
+            document.querySelectorAll('[id^="lesson"][id$="Btn"]').forEach(btn => {
+                btn.classList.remove('ring-4', 'ring-white/50');
+            });
+            document.getElementById(`lesson${lessonNumber}Btn`).classList.add('ring-4', 'ring-white/50');
+        }
+
+        // Ejecutar código (simulador simple de Python)
+        function runCode() {
+            const code = document.getElementById('codeEditor').value;
+            const output = document.getElementById('output');
+            
+            try {
+                // Simulador muy básico de Python para niños
+                let result = '';
+                const lines = code.split('\n');
+                const variables = {};
+                
+                for (let line of lines) {
+                    line = line.trim();
+                    if (line.startsWith('#') || line === '') continue;
+                    
+                    // Variables
+                    if (line.includes(' = ')) {
+                        const [varName, varValue] = line.split(' = ');
+                        const cleanValue = varValue.replace(/[\"\']/g, '');
+                        variables[varName.trim()] = cleanValue;
+                    }
+                    
+                    // Print statements
+                    if (line.startsWith('print(')) {
+                        const content = line.match(/print\((.+)\)/)[1];
+                        if (content.includes('f"') || content.includes("f'")) {
+                            // f-strings básicos
+                            let output_text = content.replace(/f[\"\']/g, '').replace(/[\"\']/g, '');
+                            for (let [key, value] of Object.entries(variables)) {
+                                output_text = output_text.replace(`{${key}}`, value);
+                            }
+                            result += output_text + '\n';
+                        } else {
+                            const varName = content.replace(/[\"\']/g, '');
+                            if (variables[varName]) {
+                                result += variables[varName] + '\n';
+                            } else {
+                                result += varName + '\n';
+                            }
+                        }
+                    }
+                    
+                    // Bucles for simples
+                    if (line.startsWith('for ')) {
+                        const match = line.match(/for (\w+) in range\((\d+),\s*(\d+)\):/);
+                        if (match) {
+                            const [, varName, start, end] = match;
+                            for (let i = parseInt(start); i < parseInt(end); i++) {
+                                variables[varName] = i;
+                                // Buscar la siguiente línea con print
+                                const nextLineIndex = lines.indexOf(line) + 1;
+                                if (nextLineIndex < lines.length) {
+                                    const printLine = lines[nextLineIndex].trim();
+                                    if (printLine.startsWith('print(')) {
+                                        const content = printLine.match(/print\((.+)\)/)[1];
+                                        if (content.includes('f"') || content.includes("f'")) {
+                                            let output_text = content.replace(/f[\"\']/g, '').replace(/[\"\']/g, '');
+                                            output_text = output_text.replace(`{${varName}}`, i);
+                                            result += output_text + '\n';
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    
+                    // Condiciones if simples
+                    if (line.startsWith('if ')) {
+                        const match = line.match(/(\w+)\s*([><=!]+)\s*(\d+):/);
+                        if (match) {
+                            const [, varName, operator, value] = match;
+                            const varValue = parseInt(variables[varName]) || 0;
+                            const compareValue = parseInt(value);
+                            let condition = false;
+                            
+                            switch(operator) {
+                                case '>':
+                                    condition = varValue > compareValue;
+                                    break;
+                                case '<':
+                                    condition = varValue < compareValue;
+                                    break;
+                                case '==':
+                                    condition = varValue === compareValue;
+                                    break;
+                            }
+                            
+                            // Buscar las siguientes líneas
+                            const currentIndex = lines.indexOf(line);
+                            if (condition && currentIndex + 1 < lines.length) {
+                                const trueLine = lines[currentIndex + 1].trim();
+                                if (trueLine.startsWith('print(')) {
+                                    const content = trueLine.match(/print\((.+)\)/)[1];
+                                    result += content.replace(/[\"\']/g, '') + '\n';
+                                }
+                            } else {
+                                // Buscar else
+                                for (let i = currentIndex + 1; i < lines.length; i++) {
+                                    if (lines[i].trim() === 'else:' && i + 1 < lines.length) {
+                                        const falseLine = lines[i + 1].trim();
+                                        if (falseLine.startsWith('print(')) {
+                                            const content = falseLine.match(/print\((.+)\)/)[1];
+                                            result += content.replace(/[\"\']/g, '') + '\n';
+                                        }
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                output.textContent = result || '¡Código ejecutado!';
+                
+                // Verificar si el código es correcto
+                checkCode(code);
+                
+            } catch (error) {
+                output.textContent = '❌ Oops! Hay un pequeño error en tu código. ¡Inténtalo de nuevo!';
+            }
+        }
+
+        // Verificar código correcto
+        function checkCode(code) {
+            const lesson = lessons[currentLesson];
+            const codeLines = code.split('\n').map(line => line.trim()).filter(line => line && !line.startsWith('#'));
+            const solutionLines = lesson.solution.split('\n').map(line => line.trim());
+            
+            // Verificación básica
+            let isCorrect = false;
+            if (currentLesson === 1) {
+                isCorrect = code.includes('mi_nombre = ') && code.includes('print(mi_nombre)');
+            } else if (currentLesson === 2) {
+                isCorrect = code.includes('for ') && code.includes('range(') && code.includes('print(');
+            } else if (currentLesson === 3) {
+                isCorrect = code.includes('if ') && code.includes('print(') && code.includes('else:');
+            }
+            
+            if (isCorrect) {
+                markLessonComplete(currentLesson);
+                setTimeout(() => {
+                    showSuccessModal();
+                }, 1000);
+            }
+        }
+
+        // Reiniciar código
+        function resetCode() {
+            const lesson = lessons[currentLesson];
+            document.getElementById('codeEditor').value = lesson.defaultCode;
+            document.getElementById('output').textContent = 'Presiona "Ejecutar" para ver el resultado de tu código...';
+        }
+
+        // Mostrar pista
+        function showHint() {
+            const lesson = lessons[currentLesson];
+            alert(lesson.hint);
+        }
+
+        // Marcar lección como completada
+        function markLessonComplete(lessonNumber) {
+            if (!completedLessons.includes(lessonNumber)) {
+                completedLessons.push(lessonNumber);
+                const progressElement = document.getElementById(`progress${lessonNumber}`);
+                progressElement.classList.remove('bg-gray-400');
+                progressElement.classList.add('bg-green-500');
+                progressElement.innerHTML = '<span class="text-white font-bold">✓</span>';
+            }
+        }
+
+        // Mostrar modal de éxito
+        function showSuccessModal() {
+            document.getElementById('successModal').classList.remove('hidden');
+        }
+
+        // Cerrar modal de éxito
+        function closeSuccessModal() {
+            document.getElementById('successModal').classList.add('hidden');
+        }
+
+        // Volver al menú principal
+        function goToMainMenu() {
+            window.location.href = 'index.html?goto=main';
+        }
+
+        // Inicializar la primera lección
+        document.addEventListener('DOMContentLoaded', function() {
+            loadLesson(1);
+        });
+    </script>
+</body>
+</html>,

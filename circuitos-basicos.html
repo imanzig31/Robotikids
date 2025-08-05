@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circuitos Básicos - RobotiKids</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One:wght@400&family=Nunito:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+        }
+        
+        .title-font {
+            font-family: 'Fredoka One', cursive;
+        }
+        
+        .component {
+            transition: all 0.3s ease;
+            cursor: grab;
+        }
+        
+        .component:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        
+        .component:active {
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+        
+        .drop-zone {
+            transition: all 0.3s ease;
+        }
+        
+        .drop-zone.drag-over {
+            background-color: rgba(59, 130, 246, 0.2);
+            border: 2px dashed #3b82f6;
+        }
+        
+        .circuit-active {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .bounce-in {
+            animation: bounceIn 0.8s ease-out;
+        }
+        
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.3);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .light-on {
+            filter: drop-shadow(0 0 10px yellow);
+            animation: glow 1s infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 5px yellow); }
+            to { filter: drop-shadow(0 0 20px yellow); }
+        }
+        
+        .wire {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: drawWire 2s forwards;
+        }
+        
+        @keyframes drawWire {
+            to { stroke-dashoffset: 0; }
+        }
+        
+        .electricity {
+            stroke-dasharray: 20;
+            stroke-dashoffset: 1000;
+            animation: flowElectricity 3s linear infinite;
+        }
+        
+        @keyframes flowElectricity {
+            to { stroke-dashoffset: 0; }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-yellow-400 via-orange-500 to-red-500 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white/10 backdrop-blur-sm border-b border-white/20 p-4">
+        <div class="container mx-auto flex items-center justify-between">
+            <button onclick="goToMainMenu()" class="bg-white/20 backdrop-blur-sm rounded-full px-4 py-2 border border-white/30 hover:bg-white/30 transition-colors">
+                <span class="text-white font-semibold">← Volver</span>
+            </button>
+            <h1 class="title-font text-2xl text-white text-center flex-1">⚡ Circuitos Básicos</h1>
+            <div class="bg-white/20 backdrop-blur-sm rounded-full px-4 py-2 border border-white/30">
+                <span class="text-white font-semibold">Nivel: <span id="currentLevel">1</span>/4</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Introducción -->
+        <div id="intro" class="text-center mb-8">
+            <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-8 border border-white/20 max-w-2xl mx-auto bounce-in">
+                <h2 class="title-font text-3xl text-white mb-4">¡Construye Circuitos!</h2>
+                <p class="text-white/90 text-lg mb-6">Aprende cómo funciona la electricidad construyendo circuitos simples. ¡Haz que las luces brillen y los motores giren!</p>
+                <button onclick="startBuilding()" class="bg-yellow-500 text-white px-8 py-4 rounded-2xl text-xl font-bold hover:bg-yellow-400 transition-colors transform hover:scale-105">
+                    ¡Empezar a Construir! ⚡
+                </button>
+            </div>
+        </div>
+
+        <!-- Área de Construcción -->
+        <div id="buildingArea" class="hidden">
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Panel de Componentes -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-6 border border-white/20">
+                        <h3 class="title-font text-xl text-white mb-4 text-center">🔌 Componentes</h3>
+                        
+                        <div class="space-y-3">
+                            <div class="component bg-yellow-500 text-white p-3 rounded-xl text-center font-bold" draggable="true" data-component="battery">
+                                🔋 Batería
+                            </div>
+                            
+                            <div class="component bg-blue-500 text-white p-3 rounded-xl text-center font-bold" draggable="true" data-component="wire">
+                                🔌 Cable
+                            </div>
+                            
+                            <div class="component bg-green-500 text-white p-3 rounded-xl text-center font-bold" draggable="true" data-component="switch">
+                                🔘 Interruptor
+                            </div>
+                            
+                            <div class="component bg-red-500 text-white p-3 rounded-xl text-center font-bold" draggable="true" data-component="bulb">
+                                💡 Bombilla
+                            </div>
+                            
+                            <div class="component bg-purple-500 text-white p-3 rounded-xl text-center font-bold" draggable="true" data-component="motor">
+                                ⚙️ Motor
+                            </div>
+                            
+                            <div class="component bg-pink-500 text-white p-3 rounded-xl text-center font-bold" draggable="true" data-component="buzzer">
+                                🔊 Zumbador
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 space-y-2">
+                            <button onclick="testCircuit()" class="w-full bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-500 transition-colors">
+                                ▶️ Probar Circuito
+                            </button>
+                            
+                            <button onclick="resetCircuit()" class="w-full bg-red-600 text-white py-3 rounded-xl font-bold hover:bg-red-500 transition-colors">
+                                🗑️ Limpiar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Área de Construcción del Circuito -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-6 border border-white/20">
+                        <h3 class="title-font text-xl text-white mb-4 text-center">🔧 Tu Circuito</h3>
+                        
+                        <div id="circuitArea" class="bg-white/10 border-2 border-dashed border-white/30 rounded-xl p-4 min-h-96 relative">
+                            <div id="circuitBoard" class="w-full h-full flex items-center justify-center">
+                                <div class="text-white/60 text-center">
+                                    <p>Arrastra los componentes aquí</p>
+                                    <p class="text-sm mt-2">Objetivo: <span id="levelObjective">Enciende una bombilla</span></p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="circuitStatus" class="mt-4 text-center text-white/90">
+                            Arrastra componentes para construir tu circuito
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información sobre Circuitos -->
+        <div id="infoSection" class="hidden mt-8">
+            <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-8 border border-white/20">
+                <h3 class="title-font text-2xl text-white text-center mb-6">🎓 Aprende sobre Circuitos</h3>
+                
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white/10 rounded-2xl p-6 text-center">
+                        <div class="text-4xl mb-4">🔋</div>
+                        <h4 class="font-bold text-white text-lg mb-2">Batería</h4>
+                        <p class="text-white/90 text-sm">La fuente de energía que hace funcionar el circuito.</p>
+                    </div>
+                    
+                    <div class="bg-white/10 rounded-2xl p-6 text-center">
+                        <div class="text-4xl mb-4">🔌</div>
+                        <h4 class="font-bold text-white text-lg mb-2">Cables</h4>
+                        <p class="text-white/90 text-sm">Conectan los componentes y permiten que la electricidad fluya.</p>
+                    </div>
+                    
+                    <div class="bg-white/10 rounded-2xl p-6 text-center">
+                        <div class="text-4xl mb-4">🔘</div>
+                        <h4 class="font-bold text-white text-lg mb-2">Interruptor</h4>
+                        <p class="text-white/90 text-sm">Controla el flujo de electricidad, encendiendo o apagando el circuito.</p>
+                    </div>
+                    
+                    <div class="bg-white/10 rounded-2xl p-6 text-center">
+                        <div class="text-4xl mb-4">💡</div>
+                        <h4 class="font-bold text-white text-lg mb-2">Bombilla</h4>
+                        <p class="text-white/90 text-sm">Convierte la electricidad en luz cuando el circuito está completo.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Celebración de Nivel -->
+        <div id="levelComplete" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-3xl p-8 max-w-md mx-4 text-center">
+                <div class="text-6xl mb-4">🎉</div>
+                <h2 class="title-font text-2xl text-gray-800 mb-4">¡Nivel Completado!</h2>
+                <p id="levelCompleteMessage" class="text-gray-600 mb-6">¡Excelente trabajo! Has construido un circuito que funciona.</p>
+                <button onclick="nextLevel()" class="bg-yellow-500 text-white px-6 py-3 rounded-2xl font-bold hover:bg-yellow-400 transition-colors mr-2">
+                    Siguiente Nivel ➡️
+                </button>
+                <button onclick="closeLevelComplete()" class="bg-gray-500 text-white px-6 py-3 rounded-2xl font-bold hover:bg-gray-400 transition-colors">
+                    Continuar
+                </button>
+            </div>
+        </div>
+
+        <!-- Celebración Final -->
+        <div id="finalCelebration" class="hidden text-center">
+            <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-8 border border-white/20 max-w-2xl mx-auto">
+                <div class="text-6xl mb-4">🏆⚡</div>
+                <h2 class="title-font text-3xl text-white mb-4">¡Ingeniero Eléctrico!</h2>
+                <p class="text-white/90 text-lg mb-6">¡Has completado todos los niveles! Ahora sabes cómo funcionan los circuitos eléctricos básicos. ¡Eres increíble!</p>
+                <div class="flex justify-center space-x-4">
+                    <button onclick="resetAllLevels()" class="bg-yellow-500 text-white px-6 py-3 rounded-2xl font-bold hover:bg-yellow-400 transition-colors">
+                        🔄 Empezar de nuevo
+                    </button>
+                    <button onclick="goToMainMenu()" class="bg-red-500 text-white px-6 py-3 rounded-2xl font-bold hover:bg-red-400 transition-colors">
+                        🏠 Volver al menú
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let currentLevel = 1;
+        let circuitComponents = [];
+        let isCircuitActive = false;
+        
+        const levels = [
+            {
+                objective: "Enciende una bombilla",
+                required: ["battery", "wire", "bulb"],
+                message: "¡Genial! Has creado un circuito simple que enciende una bombilla."
+            },
+            {
+                objective: "Añade un interruptor para controlar la bombilla",
+                required: ["battery", "wire", "switch", "bulb"],
+                message: "¡Excelente! Ahora puedes controlar cuándo se enciende la bombilla."
+            },
+            {
+                objective: "Haz funcionar un motor",
+                required: ["battery", "wire", "switch", "motor"],
+                message: "¡Increíble! Has hecho que un motor funcione con electricidad."
+            },
+            {
+                objective: "Crea un circuito con luz y sonido",
+                required: ["battery", "wire", "switch", "bulb", "buzzer"],
+                message: "¡Fantástico! Has creado un circuito complejo con luz y sonido."
+            }
+        ];
+        
+        function startBuilding() {
+            document.getElementById('intro').classList.add('hidden');
+            document.getElementById('buildingArea').classList.remove('hidden');
+            document.getElementById('infoSection').classList.remove('hidden');
+            setupDragAndDrop();
+            updateLevelInfo();
+        }
+        
+        function updateLevelInfo() {
+            document.getElementById('currentLevel').textContent = currentLevel;
+            document.getElementById('levelObjective').textContent = levels[currentLevel - 1].objective;
+        }
+        
+        function setupDragAndDrop() {
+            const components = document.querySelectorAll('.component');
+            const circuitArea = document.getElementById('circuitArea');
+            
+            components.forEach(component => {
+                component.addEventListener('dragstart', handleDragStart);
+            });
+            
+            circuitArea.addEventListener('dragover', handleDragOver);
+            circuitArea.addEventListener('drop', handleDrop);
+        }
+        
+        function handleDragStart(e) {
+            e.dataTransfer.setData('text/plain', e.target.dataset.component);
+        }
+        
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('drag-over');
+        }
+        
+        function handleDrop(e) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+            
+            const componentType = e.dataTransfer.getData('text/plain');
+            
+            if (componentType && circuitComponents.length < 10) {
+                // Get drop position relative to circuit area
+                const rect = e.currentTarget.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                addComponentToCircuit(componentType, x, y);
+            }
+        }
+        
+        function addComponentToCircuit(componentType, x, y) {
+            const circuitBoard = document.getElementById('circuitBoard');
+            
+            // Clear placeholder text if this is the first component
+            if (circuitComponents.length === 0) {
+                circuitBoard.innerHTML = '';
+            }
+            
+            const component = document.createElement('div');
+            component.className = 'absolute';
+            component.style.left = `${x}px`;
+            component.style.top = `${y}px`;
+            
+            let icon = '';
+            switch (componentType) {
+                case 'battery': icon = '🔋'; break;
+                case 'wire': icon = '🔌'; break;
+                case 'switch': icon = '🔘'; break;
+                case 'bulb': icon = '💡'; break;
+                case 'motor': icon = '⚙️'; break;
+                case 'buzzer': icon = '🔊'; break;
+            }
+            
+            component.innerHTML = `
+                <div class="bg-white/20 backdrop-blur-sm rounded-full p-4 text-4xl" data-type="${componentType}">
+                    ${icon}
+                </div>
+                <button onclick="removeComponent(this)" class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 text-xs hover:bg-red-400">×</button>
+            `;
+            
+            circuitBoard.appendChild(component);
+            circuitComponents.push(componentType);
+            
+            updateCircuitStatus();
+        }
+        
+        function removeComponent(button) {
+            const component = button.parentElement;
+            const componentType = component.querySelector('div').dataset.type;
+            
+            // Remove from array
+            const index = circuitComponents.indexOf(componentType);
+            if (index > -1) {
+                circuitComponents.splice(index, 1);
+            }
+            
+            component.remove();
+            
+            // Reset to placeholder if no components left
+            if (circuitComponents.length === 0) {
+                const circuitBoard = document.getElementById('circuitBoard');
+                circuitBoard.innerHTML = `
+                    <div class="text-white/60 text-center">
+                        <p>Arrastra los componentes aquí</p>
+                        <p class="text-sm mt-2">Objetivo: <span id="levelObjective">${levels[currentLevel - 1].objective}</span></p>
+                    </div>
+                `;
+            }
+            
+            updateCircuitStatus();
+        }
+        
+        function updateCircuitStatus() {
+            const statusElement = document.getElementById('circuitStatus');
+            
+            if (circuitComponents.length === 0) {
+                statusElement.textContent = 'Arrastra componentes para construir tu circuito';
+                return;
+            }
+            
+            statusElement.textContent = `Componentes: ${circuitComponents.length} - Objetivo: ${levels[currentLevel - 1].objective}`;
+        }
+        
+        function testCircuit() {
+            if (circuitComponents.length === 0) {
+                alert('¡Primero debes añadir componentes al circuito!');
+                return;
+            }
+            
+            const requiredComponents = levels[currentLevel - 1].required;
+            let hasAllRequired = true;
+            
+            // Check if all required components are present
+            for (const component of requiredComponents) {
+                if (!circuitComponents.includes(component)) {
+                    hasAllRequired = false;
+                    break;
+                }
+            }
+            
+            if (hasAllRequired) {
+                activateCircuit();
+                setTimeout(() => {
+                    showLevelComplete();
+                }, 2000);
+            } else {
+                alert('¡Tu circuito no está completo! Revisa los componentes necesarios.');
+            }
+        }
+        
+        function activateCircuit() {
+            isCircuitActive = true;
+            
+            // Animate the circuit
+            const components = document.querySelectorAll('#circuitBoard div[data-type]');
+            components.forEach(component => {
+                component.parentElement.classList.add('circuit-active');
+                
+                if (component.dataset.type === 'bulb') {
+                    component.classList.add('light-on');
+                }
+                
+                if (component.dataset.type === 'motor') {
+                    component.style.animation = 'spin 1s linear infinite';
+                }
+            });
+            
+            // Update status
+            document.getElementById('circuitStatus').textContent = '⚡ ¡Circuito activado! La electricidad está fluyendo.';
+        }
+        
+        function deactivateCircuit() {
+            isCircuitActive = false;
+            
+            // Remove animations
+            const components = document.querySelectorAll('#circuitBoard div[data-type]');
+            components.forEach(component => {
+                component.parentElement.classList.remove('circuit-active');
+                
+                if (component.dataset.type === 'bulb') {
+                    component.classList.remove('light-on');
+                }
+                
+                if (component.dataset.type === 'motor') {
+                    component.style.animation = '';
+                }
+            });
+            
+            updateCircuitStatus();
+        }
+        
+        function resetCircuit() {
+            circuitComponents = [];
+            deactivateCircuit();
+            
+            const circuitBoard = document.getElementById('circuitBoard');
+            circuitBoard.innerHTML = `
+                <div class="text-white/60 text-center">
+                    <p>Arrastra los componentes aquí</p>
+                    <p class="text-sm mt-2">Objetivo: <span id="levelObjective">${levels[currentLevel - 1].objective}</span></p>
+                </div>
+            `;
+            
+            updateCircuitStatus();
+        }
+        
+        function showLevelComplete() {
+            document.getElementById('levelCompleteMessage').textContent = levels[currentLevel - 1].message;
+            document.getElementById('levelComplete').classList.remove('hidden');
+        }
+        
+        function closeLevelComplete() {
+            document.getElementById('levelComplete').classList.add('hidden');
+            deactivateCircuit();
+        }
+        
+        function nextLevel() {
+            currentLevel++;
+            
+            if (currentLevel > levels.length) {
+                showFinalCelebration();
+                return;
+            }
+            
+            resetCircuit();
+            updateLevelInfo();
+            closeLevelComplete();
+        }
+        
+        function showFinalCelebration() {
+            document.getElementById('buildingArea').classList.add('hidden');
+            document.getElementById('infoSection').classList.add('hidden');
+            document.getElementById('levelComplete').classList.add('hidden');
+            document.getElementById('finalCelebration').classList.remove('hidden');
+        }
+        
+        function resetAllLevels() {
+            currentLevel = 1;
+            circuitComponents = [];
+            isCircuitActive = false;
+            
+            document.getElementById('finalCelebration').classList.add('hidden');
+            document.getElementById('intro').classList.remove('hidden');
+            document.getElementById('buildingArea').classList.add('hidden');
+            document.getElementById('infoSection').classList.add('hidden');
+        }
+        
+        function goToMainMenu() {
+            window.location.href = 'index.html?goto=main';
+        }
+        
+        // Initialize drag and drop when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add event listeners for drag and drop
+            document.addEventListener('dragover', function(e) {
+                e.preventDefault();
+            });
+            
+            document.addEventListener('dragleave', function(e) {
+                if (e.target.classList.contains('drop-zone')) {
+                    e.target.classList.remove('drag-over');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Logout - RobotiKids</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-purple-400 via-pink-400 to-blue-400 min-h-screen">
+    <div class="container mx-auto p-8">
+        <h1 class="text-4xl font-bold text-white text-center mb-8">Test de Logout - RobotiKids</h1>
+        
+        <div class="bg-white rounded-3xl p-8 max-w-md mx-auto shadow-2xl">
+            <h2 class="text-2xl font-bold text-purple-600 mb-6 text-center">Estado de la Sesión</h2>
+            
+            <div id="sessionInfo" class="mb-6">
+                <p><strong>Usuario actual:</strong> <span id="currentUserDisplay">No logueado</span></p>
+                <p><strong>Último usuario guardado:</strong> <span id="lastUserDisplay">Ninguno</span></p>
+                <p><strong>Total usuarios registrados:</strong> <span id="totalUsersDisplay">0</span></p>
+            </div>
+            
+            <div class="space-y-4">
+                <button id="loginTestBtn" class="w-full bg-green-500 text-white py-3 rounded-full font-bold hover:bg-green-600 transition-colors">
+                    Simular Login (Sara)
+                </button>
+                
+                <button id="logoutBtn" class="w-full bg-red-500 text-white py-3 rounded-full font-bold hover:bg-red-600 transition-colors">
+                    🚪 Cerrar Sesión
+                </button>
+                
+                <button id="refreshBtn" class="w-full bg-blue-500 text-white py-3 rounded-full font-bold hover:bg-blue-600 transition-colors">
+                    🔄 Actualizar Estado
+                </button>
+                
+                <button id="clearAllBtn" class="w-full bg-gray-500 text-white py-3 rounded-full font-bold hover:bg-gray-600 transition-colors">
+                    🗑️ Limpiar Todo
+                </button>
+            </div>
+            
+            <div id="logArea" class="mt-6 p-4 bg-gray-100 rounded-lg max-h-40 overflow-y-auto">
+                <h3 class="font-bold mb-2">Log de Eventos:</h3>
+                <div id="logContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let currentUser = null;
+        
+        // Elementos del DOM
+        const currentUserDisplay = document.getElementById('currentUserDisplay');
+        const lastUserDisplay = document.getElementById('lastUserDisplay');
+        const totalUsersDisplay = document.getElementById('totalUsersDisplay');
+        const loginTestBtn = document.getElementById('loginTestBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+        const logContent = document.getElementById('logContent');
+        
+        // Función para agregar log
+        function addLog(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = 'text-sm mb-1';
+            logEntry.innerHTML = `<span class="text-gray-500">[${timestamp}]</span> ${message}`;
+            logContent.appendChild(logEntry);
+            logContent.scrollTop = logContent.scrollHeight;
+        }
+        
+        // Función para actualizar el estado
+        function updateSessionInfo() {
+            // Usuario actual
+            currentUserDisplay.textContent = currentUser ? currentUser.firstName : 'No logueado';
+            
+            // Último usuario guardado
+            const lastUser = localStorage.getItem('robotikids_last_user');
+            lastUserDisplay.textContent = lastUser || 'Ninguno';
+            
+            // Total de usuarios
+            const users = JSON.parse(localStorage.getItem('robotikids_users') || '[]');
+            totalUsersDisplay.textContent = users.length;
+            
+            addLog(`Estado actualizado - Usuario: ${currentUser ? currentUser.firstName : 'Ninguno'}, Último guardado: ${lastUser || 'Ninguno'}`);
+        }
+        
+        // Simular login
+        loginTestBtn.addEventListener('click', function() {
+            // Crear usuario de prueba
+            const testUser = {
+                id: 'test-user-' + Date.now(),
+                firstName: 'Sara',
+                lastName: 'Test',
+                age: 8,
+                email: 'sara@test.com'
+            };
+            
+            currentUser = testUser;
+            localStorage.setItem('robotikids_last_user', testUser.id);
+            
+            // Agregar a la lista de usuarios si no existe
+            let users = JSON.parse(localStorage.getItem('robotikids_users') || '[]');
+            if (!users.find(u => u.email === testUser.email)) {
+                users.push(testUser);
+                localStorage.setItem('robotikids_users', JSON.stringify(users));
+            }
+            
+            addLog('✅ Login simulado exitosamente');
+            updateSessionInfo();
+        });
+        
+        // Función de logout (copiada del script principal)
+        logoutBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            addLog('🚪 Iniciando proceso de logout...');
+            
+            if (currentUser) {
+                addLog(`👋 Cerrando sesión de ${currentUser.firstName}`);
+            }
+            
+            // Limpiar datos del usuario actual
+            currentUser = null;
+            localStorage.removeItem('robotikids_last_user');
+            
+            addLog('🗑️ Variable currentUser limpiada');
+            addLog('🗑️ robotikids_last_user eliminado del localStorage');
+            addLog('✅ Logout completado exitosamente');
+            
+            // Simular limpieza de formularios
+            addLog('📝 Formularios de login y registro limpiados');
+            
+            // Verificar que no se puede hacer auto-login
+            const testAutoLogin = checkAutoLoginPossible();
+            if (!testAutoLogin) {
+                addLog('🔒 Auto-login bloqueado correctamente');
+            } else {
+                addLog('⚠️ ADVERTENCIA: Auto-login aún es posible');
+            }
+            
+            updateSessionInfo();
+        });
+        
+        // Función para verificar si el auto-login es posible
+        function checkAutoLoginPossible() {
+            const users = JSON.parse(localStorage.getItem('robotikids_users') || '[]');
+            const lastUser = localStorage.getItem('robotikids_last_user');
+            
+            if (lastUser && users.length > 0) {
+                const user = users.find(u => u.id === lastUser);
+                return user && user.firstName && user.id;
+            }
+            return false;
+        }
+        
+        // Actualizar estado
+        refreshBtn.addEventListener('click', function() {
+            updateSessionInfo();
+        });
+        
+        // Limpiar todo
+        clearAllBtn.addEventListener('click', function() {
+            currentUser = null;
+            localStorage.removeItem('robotikids_last_user');
+            localStorage.removeItem('robotikids_users');
+            addLog('🗑️ Todos los datos limpiados');
+            updateSessionInfo();
+        });
+        
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            addLog('🚀 Página de prueba cargada');
+            updateSessionInfo();
+        });
+    </script>
+</body>
+</html>

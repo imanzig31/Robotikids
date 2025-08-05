@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sonidos Mágicos - RobotiKids</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One:wght@400&family=Nunito:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+        }
+        
+        .title-font {
+            font-family: 'Fredoka One', cursive;
+        }
+        
+        .sound-button {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .sound-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+        
+        .sound-button:active {
+            transform: scale(0.95);
+        }
+        
+        .playing {
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
+            }
+            70% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+            }
+        }
+        
+        .wave {
+            animation: wave 2s ease-in-out infinite;
+        }
+        
+        @keyframes wave {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(1.5); }
+        }
+        
+        .bounce-in {
+            animation: bounceIn 0.8s ease-out;
+        }
+        
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.3);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-400 via-purple-500 to-pink-600 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white/10 backdrop-blur-sm border-b border-white/20 p-4">
+        <div class="container mx-auto flex items-center justify-between">
+            <button onclick="goToMainMenu()" class="bg-white/20 backdrop-blur-sm rounded-full px-4 py-2 border border-white/30 hover:bg-white/30 transition-colors">
+                <span class="text-white font-semibold">← Volver</span>
+            </button>
+            <h1 class="title-font text-2xl text-white text-center flex-1">🎵 Sonidos Mágicos</h1>
+            <div class="bg-white/20 backdrop-blur-sm rounded-full px-4 py-2 border border-white/30">
+                <span class="text-white font-semibold">Sonidos: <span id="soundCount">0</span></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Introducción -->
+        <div id="intro" class="text-center mb-8">
+            <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-8 border border-white/20 max-w-2xl mx-auto bounce-in">
+                <h2 class="title-font text-3xl text-white mb-4">¡Descubre los Sonidos de los Robots!</h2>
+                <p class="text-white/90 text-lg mb-6">Los robots pueden hacer muchos sonidos diferentes. ¡Toca los botones y escucha qué sonidos mágicos pueden crear!</p>
+                <button onclick="startExploring()" class="bg-blue-500 text-white px-8 py-4 rounded-2xl text-xl font-bold hover:bg-blue-400 transition-colors transform hover:scale-105">
+                    ¡Empezar a Explorar! 🎶
+                </button>
+            </div>
+        </div>
+
+        <!-- Robot Sonoro -->
+        <div id="robotSection" class="hidden text-center mb-8">
+            <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-8 border border-white/20">
+                <h3 class="title-font text-2xl text-white mb-6">🤖 Robot Sonoro</h3>
+                
+                <!-- Robot Visual -->
+                <div class="relative inline-block mb-8">
+                    <svg width="200" height="200" viewBox="0 0 200 200" class="mx-auto">
+                        <!-- Robot Body -->
+                        <rect x="50" y="80" width="100" height="80" rx="10" fill="#e5e7eb" stroke="#374151" stroke-width="2"/>
+                        
+                        <!-- Robot Head -->
+                        <rect x="60" y="40" width="80" height="60" rx="15" fill="#f3f4f6" stroke="#374151" stroke-width="2"/>
+                        
+                        <!-- Eyes -->
+                        <circle cx="80" cy="65" r="8" fill="#3b82f6" id="leftEye"/>
+                        <circle cx="120" cy="65" r="8" fill="#3b82f6" id="rightEye"/>
+                        
+                        <!-- Mouth/Speaker -->
+                        <rect x="85" y="80" width="30" height="15" rx="7" fill="#1f2937" id="speaker"/>
+                        
+                        <!-- Sound Waves -->
+                        <g id="soundWaves" class="hidden">
+                            <path d="M 160 87 Q 170 87 170 87" stroke="#3b82f6" stroke-width="2" fill="none" class="wave"/>
+                            <path d="M 165 82 Q 180 87 165 92" stroke="#3b82f6" stroke-width="2" fill="none" class="wave"/>
+                            <path d="M 170 77 Q 190 87 170 97" stroke="#3b82f6" stroke-width="2" fill="none" class="wave"/>
+                        </g>
+                        
+                        <!-- Arms -->
+                        <rect x="25" y="100" width="30" height="15" rx="7" fill="#d1d5db"/>
+                        <rect x="145" y="100" width="30" height="15" rx="7" fill="#d1d5db"/>
+                        
+                        <!-- Legs -->
+                        <rect x="65" y="160" width="20" height="30" rx="10" fill="#d1d5db"/>
+                        <rect x="115" y="160" width="20" height="30" rx="10" fill="#d1d5db"/>
+                    </svg>
+                </div>
+                
+                <p class="text-white/90 text-lg mb-6">¡Toca los botones para que el robot haga diferentes sonidos!</p>
+            </div>
+        </div>
+
+        <!-- Panel de Sonidos -->
+        <div id="soundPanel" class="hidden">
+            <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-8 border border-white/20 mb-8">
+                <h3 class="title-font text-2xl text-white text-center mb-6">🎛️ Panel de Control de Sonidos</h3>
+                
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 max-w-4xl mx-auto">
+                    <!-- Sonidos de Robot -->
+                    <button class="sound-button bg-blue-500 hover:bg-blue-400 text-white p-6 rounded-2xl" data-sound="beep">
+                        <div class="text-4xl mb-2">🔊</div>
+                        <p class="font-bold">Beep</p>
+                        <p class="text-sm opacity-80">Sonido básico</p>
+                    </button>
+                    
+                    <button class="sound-button bg-green-500 hover:bg-green-400 text-white p-6 rounded-2xl" data-sound="startup">
+                        <div class="text-4xl mb-2">⚡</div>
+                        <p class="font-bold">Encendido</p>
+                        <p class="text-sm opacity-80">Robot iniciando</p>
+                    </button>
+                    
+                    <button class="sound-button bg-yellow-500 hover:bg-yellow-400 text-white p-6 rounded-2xl" data-sound="happy">
+                        <div class="text-4xl mb-2">😊</div>
+                        <p class="font-bold">Feliz</p>
+                        <p class="text-sm opacity-80">Robot contento</p>
+                    </button>
+                    
+                    <button class="sound-button bg-red-500 hover:bg-red-400 text-white p-6 rounded-2xl" data-sound="alert">
+                        <div class="text-4xl mb-2">🚨</div>
+                        <p class="font-bold">Alerta</p>
+                        <p class="text-sm opacity-80">Advertencia</p>
+                    </button>
+                    
+                    <button class="sound-button bg-purple-500 hover:bg-purple-400 text-white p-6 rounded-2xl" data-sound="processing">
+                        <div class="text-4xl mb-2">🧠</div>
+                        <p class="font-bold">Pensando</p>
+                        <p class="text-sm opacity-80">Procesando datos</p>
+                    </button>
+                    
+                    <button class="sound-button bg-pink-500 hover:bg-pink-400 text-white p-6 rounded-2xl" data-sound="success">
+                        <div class="text-4xl mb-2">✅</div>
+                        <p class="font-bold">Éxito</p>
+                        <p class="text-sm opacity-80">Tarea completada</p>
+                    </button>
+                    
+                    <button class="sound-button bg-indigo-500 hover:bg-indigo-400 text-white p-6 rounded-2xl" data-sound="moving">
+                        <div class="text-4xl mb-2">🚶</div>
+                        <p class="font-bold">Movimiento</p>
+                        <p class="text-sm opacity-80">Robot caminando</p>
+                    </button>
+                    
+                    <button class="sound-button bg-teal-500 hover:bg-teal-400 text-white p-6 rounded-2xl" data-sound="scanning">
+                        <div class="text-4xl mb-2">🔍</div>
+                        <p class="font-bold">Escaneando</p>
+                        <p class="text-sm opacity-80">Buscando objetos</p>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información Educativa -->
+        <div id="infoSection" class="hidden">
+            <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-8 border border-white/20 mb-8">
+                <h3 class="title-font text-2xl text-white text-center mb-6">🎓 ¿Sabías que...?</h3>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white/10 rounded-2xl p-6">
+                        <div class="text-4xl mb-4 text-center">🔊</div>
+                        <h4 class="font-bold text-white text-lg mb-2">Los robots hablan</h4>
+                        <p class="text-white/90">Los robots usan altavoces para comunicarse con las personas, igual que nosotros usamos nuestra voz.</p>
+                    </div>
+                    
+                    <div class="bg-white/10 rounded-2xl p-6">
+                        <div class="text-4xl mb-4 text-center">🎵</div>
+                        <h4 class="font-bold text-white text-lg mb-2">Diferentes sonidos</h4>
+                        <p class="text-white/90">Cada sonido del robot significa algo diferente, como cuando estás feliz o triste.</p>
+                    </div>
+                    
+                    <div class="bg-white/10 rounded-2xl p-6">
+                        <div class="text-4xl mb-4 text-center">🤖</div>
+                        <h4 class="font-bold text-white text-lg mb-2">Robots ayudantes</h4>
+                        <p class="text-white/90">Los sonidos ayudan a los robots a trabajar mejor con las personas y ser más amigables.</p>
+                    </div>
+                    
+                    <div class="bg-white/10 rounded-2xl p-6">
+                        <div class="text-4xl mb-4 text-center">🎶</div>
+                        <h4 class="font-bold text-white text-lg mb-2">Música robótica</h4>
+                        <p class="text-white/90">¡Algunos robots pueden hasta tocar música y cantar canciones!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progreso -->
+        <div id="progress" class="hidden text-center mb-8">
+            <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-6 border border-white/20 max-w-md mx-auto">
+                <p class="text-white text-lg mb-4">Sonidos Descubiertos</p>
+                <div class="flex justify-center space-x-2 flex-wrap">
+                    <div id="sound1" class="w-4 h-4 rounded-full bg-gray-400 m-1"></div>
+                    <div id="sound2" class="w-4 h-4 rounded-full bg-gray-400 m-1"></div>
+                    <div id="sound3" class="w-4 h-4 rounded-full bg-gray-400 m-1"></div>
+                    <div id="sound4" class="w-4 h-4 rounded-full bg-gray-400 m-1"></div>
+                    <div id="sound5" class="w-4 h-4 rounded-full bg-gray-400 m-1"></div>
+                    <div id="sound6" class="w-4 h-4 rounded-full bg-gray-400 m-1"></div>
+                    <div id="sound7" class="w-4 h-4 rounded-full bg-gray-400 m-1"></div>
+                    <div id="sound8" class="w-4 h-4 rounded-full bg-gray-400 m-1"></div>
+                </div>
+                <p class="text-white/80 text-sm mt-2"><span id="discoveredCount">0</span> de 8 sonidos</p>
+            </div>
+        </div>
+
+        <!-- Celebración Final -->
+        <div id="celebration" class="hidden text-center">
+            <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-8 border border-white/20 max-w-2xl mx-auto">
+                <div class="text-6xl mb-4">🎉🎵</div>
+                <h2 class="title-font text-3xl text-white mb-4">¡Increíble Explorador de Sonidos!</h2>
+                <p class="text-white/90 text-lg mb-6">¡Has descubierto todos los sonidos mágicos de los robots! Ahora sabes cómo se comunican y expresan. ¡Eres fantástico!</p>
+                <div class="flex justify-center space-x-4">
+                    <button onclick="resetExploration()" class="bg-blue-500 text-white px-6 py-3 rounded-2xl font-bold hover:bg-blue-400 transition-colors">
+                        🔄 Explorar de nuevo
+                    </button>
+                    <button onclick="goToMainMenu()" class="bg-purple-500 text-white px-6 py-3 rounded-2xl font-bold hover:bg-purple-400 transition-colors">
+                        🏠 Volver al menú
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let discoveredSounds = new Set();
+        let soundCount = 0;
+        
+        // Simulación de sonidos con Web Audio API
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function createBeep(frequency, duration, type = 'sine') {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = type;
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+        
+        function createComplexSound(pattern) {
+            pattern.forEach((note, index) => {
+                setTimeout(() => {
+                    createBeep(note.freq, note.duration, note.type || 'sine');
+                }, index * 200);
+            });
+        }
+        
+        const soundPatterns = {
+            beep: () => createBeep(800, 0.2),
+            startup: () => createComplexSound([
+                {freq: 400, duration: 0.1},
+                {freq: 600, duration: 0.1},
+                {freq: 800, duration: 0.2}
+            ]),
+            happy: () => createComplexSound([
+                {freq: 523, duration: 0.15}, // C
+                {freq: 659, duration: 0.15}, // E
+                {freq: 784, duration: 0.2}   // G
+            ]),
+            alert: () => {
+                for(let i = 0; i < 3; i++) {
+                    setTimeout(() => createBeep(1000, 0.1, 'square'), i * 150);
+                }
+            },
+            processing: () => createComplexSound([
+                {freq: 300, duration: 0.1, type: 'sawtooth'},
+                {freq: 350, duration: 0.1, type: 'sawtooth'},
+                {freq: 400, duration: 0.1, type: 'sawtooth'}
+            ]),
+            success: () => createComplexSound([
+                {freq: 523, duration: 0.1},
+                {freq: 659, duration: 0.1},
+                {freq: 784, duration: 0.1},
+                {freq: 1047, duration: 0.3}
+            ]),
+            moving: () => {
+                for(let i = 0; i < 4; i++) {
+                    setTimeout(() => createBeep(200 + i * 50, 0.1, 'triangle'), i * 100);
+                }
+            },
+            scanning: () => createComplexSound([
+                {freq: 600, duration: 0.05},
+                {freq: 700, duration: 0.05},
+                {freq: 800, duration: 0.05},
+                {freq: 700, duration: 0.05},
+                {freq: 600, duration: 0.05}
+            ])
+        };
+        
+        function startExploring() {
+            document.getElementById('intro').classList.add('hidden');
+            document.getElementById('robotSection').classList.remove('hidden');
+            document.getElementById('soundPanel').classList.remove('hidden');
+            document.getElementById('infoSection').classList.remove('hidden');
+            document.getElementById('progress').classList.remove('hidden');
+        }
+        
+        function playSound(soundType) {
+            // Resume audio context if needed
+            if (audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+            
+            // Play the sound
+            if (soundPatterns[soundType]) {
+                soundPatterns[soundType]();
+            }
+            
+            // Visual feedback
+            showSoundWaves();
+            animateRobot();
+            
+            // Track discovered sounds
+            if (!discoveredSounds.has(soundType)) {
+                discoveredSounds.add(soundType);
+                soundCount++;
+                updateProgress();
+            }
+        }
+        
+        function showSoundWaves() {
+            const waves = document.getElementById('soundWaves');
+            waves.classList.remove('hidden');
+            
+            setTimeout(() => {
+                waves.classList.add('hidden');
+            }, 1000);
+        }
+        
+        function animateRobot() {
+            const leftEye = document.getElementById('leftEye');
+            const rightEye = document.getElementById('rightEye');
+            const speaker = document.getElementById('speaker');
+            
+            // Eyes blink
+            leftEye.style.fill = '#fbbf24';
+            rightEye.style.fill = '#fbbf24';
+            speaker.style.fill = '#3b82f6';
+            
+            setTimeout(() => {
+                leftEye.style.fill = '#3b82f6';
+                rightEye.style.fill = '#3b82f6';
+                speaker.style.fill = '#1f2937';
+            }, 500);
+        }
+        
+        function updateProgress() {
+            document.getElementById('soundCount').textContent = soundCount;
+            document.getElementById('discoveredCount').textContent = soundCount;
+            
+            // Update progress indicators
+            for (let i = 1; i <= soundCount; i++) {
+                const indicator = document.getElementById(`sound${i}`);
+                if (indicator) {
+                    indicator.classList.remove('bg-gray-400');
+                    indicator.classList.add('bg-blue-500');
+                }
+            }
+            
+            // Check if all sounds discovered
+            if (soundCount >= 8) {
+                setTimeout(showCelebration, 1000);
+            }
+        }
+        
+        function showCelebration() {
+            document.getElementById('robotSection').classList.add('hidden');
+            document.getElementById('soundPanel').classList.add('hidden');
+            document.getElementById('infoSection').classList.add('hidden');
+            document.getElementById('progress').classList.add('hidden');
+            document.getElementById('celebration').classList.remove('hidden');
+        }
+        
+        function resetExploration() {
+            discoveredSounds.clear();
+            soundCount = 0;
+            document.getElementById('soundCount').textContent = soundCount;
+            document.getElementById('discoveredCount').textContent = soundCount;
+            
+            // Reset progress indicators
+            for (let i = 1; i <= 8; i++) {
+                const indicator = document.getElementById(`sound${i}`);
+                if (indicator) {
+                    indicator.classList.remove('bg-blue-500');
+                    indicator.classList.add('bg-gray-400');
+                }
+            }
+            
+            document.getElementById('celebration').classList.add('hidden');
+            document.getElementById('intro').classList.remove('hidden');
+            document.getElementById('robotSection').classList.add('hidden');
+            document.getElementById('soundPanel').classList.add('hidden');
+            document.getElementById('infoSection').classList.add('hidden');
+            document.getElementById('progress').classList.add('hidden');
+        }
+        
+        function goToMainMenu() {
+            window.location.href = 'index.html?goto=main';
+        }
+        
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.sound-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    const soundType = this.dataset.sound;
+                    this.classList.add('playing');
+                    
+                    playSound(soundType);
+                    
+                    setTimeout(() => {
+                        this.classList.remove('playing');
+                    }, 1000);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

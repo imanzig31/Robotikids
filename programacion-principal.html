@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programación para Niños - RobotiKids</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One:wght@400&family=Nunito:wght@400;600;700;800&display=swap');
+        
+        .title-font {
+            font-family: 'Fredoka One', cursive;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .lesson-card {
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .lesson-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        
+        .bounce-in {
+            animation: bounceIn 1s ease-out;
+        }
+        
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .slide-up {
+            animation: slideUp 0.8s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+    <!-- Header -->
+    <header class="relative z-10 bg-white/10 backdrop-blur-sm border-b border-white/20">
+        <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <img src="Static/img/minticLogo-removebg-preview.png" alt="Mintic Logo" class="w-32 h-24 object-contain">
+                <h1 class="title-font text-2xl text-white">RobotiKids - Programación</h1>
+            </div>
+            
+            <button onclick="goToMainMenu()" class="bg-white/20 backdrop-blur-sm rounded-full px-6 py-2 border border-white/30 hover:bg-white/30 transition-colors text-white font-semibold">
+                🏠 Volver al Menú
+            </button>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="container mx-auto px-4 py-8">
+        <div class="text-center mb-12 bounce-in">
+            <h2 class="title-font text-5xl text-white mb-4">🚀 Aprende Programación</h2>
+            <p class="text-white/90 text-xl">Descubre el mundo mágico de la programación paso a paso</p>
+        </div>
+
+        <!-- Lecciones -->
+        <div class="grid md:grid-cols-2 gap-8 max-w-6xl mx-auto">
+            <!-- Lección 1: Introducción a la Programación -->
+            <div class="lesson-card bg-white/15 backdrop-blur-sm rounded-3xl p-8 border border-white/20 slide-up">
+                <div class="text-center mb-6">
+                    <div class="w-20 h-20 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-4xl">🎯</span>
+                    </div>
+                    <h3 class="title-font text-2xl text-white mb-2">Introducción a la Programación</h3>
+                    <p class="text-white/80 text-lg mb-6">¿Qué es la programación y por qué es importante?</p>
+                </div>
+                
+                <div class="bg-black/30 rounded-2xl p-4 mb-6">
+                    <video controls class="w-full rounded-xl">
+                        <source src="Static/Video/1 Programacion.mp4" type="video/mp4">
+                        Tu navegador no soporta el elemento de video.
+                    </video>
+                </div>
+                
+                <button onclick="startQuiz(1)" class="w-full bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-6 py-3 rounded-xl font-bold text-lg hover:from-yellow-500 hover:to-orange-600 transition-all duration-300 shadow-lg">
+                    🧠 Hacer Quiz (5 preguntas)
+                </button>
+            </div>
+
+            <!-- Lección 2: Conceptos Básicos -->
+            <div class="lesson-card bg-white/15 backdrop-blur-sm rounded-3xl p-8 border border-white/20 slide-up" style="animation-delay: 0.2s;">
+                <div class="text-center mb-6">
+                    <div class="w-20 h-20 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-4xl">🔧</span>
+                    </div>
+                    <h3 class="title-font text-2xl text-white mb-2">Conceptos Básicos</h3>
+                    <p class="text-white/80 text-lg mb-6">Aprende los fundamentos de la programación</p>
+                </div>
+                
+                <div class="bg-black/30 rounded-2xl p-4 mb-6">
+                    <video controls class="w-full rounded-xl">
+                        <source src="Static/Video/2 Programacion.mp4" type="video/mp4">
+                        Tu navegador no soporta el elemento de video.
+                    </video>
+                </div>
+                
+                <button onclick="startQuiz(2)" class="w-full bg-gradient-to-r from-blue-400 to-purple-500 text-white px-6 py-3 rounded-xl font-bold text-lg hover:from-blue-500 hover:to-purple-600 transition-all duration-300 shadow-lg">
+                    🧠 Hacer Quiz (5 preguntas)
+                </button>
+            </div>
+        </div>
+
+        <!-- Progreso -->
+        <div class="mt-12 text-center">
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-6 max-w-md mx-auto">
+                <h4 class="title-font text-xl text-white mb-4">Tu Progreso</h4>
+                <div class="flex justify-center space-x-4">
+                    <div class="text-center">
+                        <div id="lesson1Status" class="w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <span class="text-white font-bold">1</span>
+                        </div>
+                        <p class="text-white/80 text-sm">Lección 1</p>
+                    </div>
+                    <div class="text-center">
+                        <div id="lesson2Status" class="w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <span class="text-white font-bold">2</span>
+                        </div>
+                        <p class="text-white/80 text-sm">Lección 2</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Nuevo botón para programación interactiva -->
+        <div class="mt-8 text-center">
+            <button onclick="window.location.href='programacion-interactiva.html'" class="bg-gradient-to-r from-green-400 to-blue-500 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:from-green-500 hover:to-blue-600 transition-all duration-300 transform hover:scale-105 shadow-lg">
+                💻 ¡Escribe Código Interactivo!
+            </button>
+            <p class="text-white/80 text-sm mt-2">Aprende programando paso a paso</p>
+        </div>
+    </main>
+
+    <!-- Modal de Quiz -->
+    <div id="quizModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-3xl p-8 max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="text-center mb-6">
+                <h3 id="quizTitle" class="title-font text-3xl text-purple-600 mb-2"></h3>
+                <p class="text-gray-600">Pregunta <span id="currentQuestion">1</span> de 5</p>
+            </div>
+            
+            <div id="questionContainer" class="mb-6">
+                <h4 id="questionText" class="text-xl font-bold text-gray-800 mb-4"></h4>
+                <div id="answersContainer" class="space-y-3"></div>
+            </div>
+            
+            <div class="flex justify-between">
+                <button onclick="closeQuiz()" class="bg-gray-500 text-white px-6 py-2 rounded-lg hover:bg-gray-600 transition-colors">
+                    Cerrar
+                </button>
+                <button id="nextButton" onclick="nextQuestion()" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition-colors" disabled>
+                    Siguiente
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Resultados -->
+    <div id="resultsModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-3xl p-8 max-w-md mx-4 text-center">
+            <div class="text-6xl mb-4" id="resultEmoji">🎉</div>
+            <h3 class="title-font text-3xl text-purple-600 mb-4">¡Quiz Completado!</h3>
+            <p class="text-xl text-gray-700 mb-6">Tu puntuación: <span id="finalScore" class="font-bold text-purple-600"></span></p>
+            <button onclick="closeResults()" class="bg-purple-600 text-white px-8 py-3 rounded-lg hover:bg-purple-700 transition-colors font-bold">
+                ¡Genial!
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Datos de los quizzes
+        const quizzes = {
+            1: {
+                title: "Quiz: Introducción a la Programación",
+                questions: [
+                    {
+                        question: "¿Qué es la programación?",
+                        answers: [
+                            "Una forma de dar instrucciones a las computadoras",
+                            "Un juego de video",
+                            "Una materia de matemáticas",
+                            "Una forma de dibujar"
+                        ],
+                        correct: 0
+                    },
+                    {
+                        question: "¿Qué necesitamos para programar?",
+                        answers: [
+                            "Solo una computadora",
+                            "Un lenguaje de programación y una computadora",
+                            "Solo papel y lápiz",
+                            "Solo internet"
+                        ],
+                        correct: 1
+                    },
+                    {
+                        question: "¿Los robots pueden ser programados?",
+                        answers: [
+                            "No, los robots funcionan solos",
+                            "Sí, necesitan instrucciones para funcionar",
+                            "Solo algunos robots especiales",
+                            "Solo los robots grandes"
+                        ],
+                        correct: 1
+                    },
+                    {
+                        question: "¿Qué hacen los programadores?",
+                        answers: [
+                            "Reparan computadoras",
+                            "Escriben instrucciones para que las computadoras hagan tareas",
+                            "Venden computadoras",
+                            "Limpian computadoras"
+                        ],
+                        correct: 1
+                    },
+                    {
+                        question: "¿La programación es solo para adultos?",
+                        answers: [
+                            "Sí, es muy difícil para niños",
+                            "No, los niños también pueden aprender a programar",
+                            "Solo para adolescentes",
+                            "Solo para personas muy inteligentes"
+                        ],
+                        correct: 1
+                    }
+                ]
+            },
+            2: {
+                title: "Quiz: Conceptos Básicos",
+                questions: [
+                    {
+                        question: "¿Qué es un algoritmo?",
+                        answers: [
+                            "Un tipo de computadora",
+                            "Una serie de pasos ordenados para resolver un problema",
+                            "Un programa de televisión",
+                            "Un juego de mesa"
+                        ],
+                        correct: 1
+                    },
+                    {
+                        question: "¿Qué significa 'depurar' en programación?",
+                        answers: [
+                            "Limpiar la pantalla",
+                            "Encontrar y corregir errores en el código",
+                            "Borrar todo el programa",
+                            "Hacer el programa más rápido"
+                        ],
+                        correct: 1
+                    },
+                    {
+                        question: "¿Qué es una variable en programación?",
+                        answers: [
+                            "Un error en el código",
+                            "Un lugar donde guardamos información",
+                            "Un tipo de computadora",
+                            "Una pantalla de la computadora"
+                        ],
+                        correct: 1
+                    },
+                    {
+                        question: "¿Qué es un bucle en programación?",
+                        answers: [
+                            "Un error que se repite",
+                            "Una instrucción que se repite varias veces",
+                            "Una forma de apagar la computadora",
+                            "Un tipo de cable"
+                        ],
+                        correct: 1
+                    },
+                    {
+                        question: "¿Para qué sirven las condiciones en programación?",
+                        answers: [
+                            "Para hacer que el programa tome decisiones",
+                            "Para hacer el programa más lento",
+                            "Para cambiar el color de la pantalla",
+                            "Para guardar archivos"
+                        ],
+                        correct: 0
+                    }
+                ]
+            }
+        };
+
+        let currentQuiz = null;
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedAnswer = null;
+
+        function startQuiz(lessonNumber) {
+            currentQuiz = quizzes[lessonNumber];
+            currentQuestionIndex = 0;
+            score = 0;
+            selectedAnswer = null;
+            
+            document.getElementById('quizTitle').textContent = currentQuiz.title;
+            document.getElementById('quizModal').classList.remove('hidden');
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = currentQuiz.questions[currentQuestionIndex];
+            
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('questionText').textContent = question.question;
+            
+            const answersContainer = document.getElementById('answersContainer');
+            answersContainer.innerHTML = '';
+            
+            question.answers.forEach((answer, index) => {
+                const button = document.createElement('button');
+                button.className = 'w-full text-left p-4 rounded-lg border-2 border-gray-200 hover:border-purple-400 hover:bg-purple-50 transition-all duration-200';
+                button.textContent = answer;
+                button.onclick = () => selectAnswer(index, button);
+                answersContainer.appendChild(button);
+            });
+            
+            document.getElementById('nextButton').disabled = true;
+            selectedAnswer = null;
+        }
+
+        function selectAnswer(answerIndex, buttonElement) {
+            // Limpiar selecciones anteriores
+            document.querySelectorAll('#answersContainer button').forEach(btn => {
+                btn.classList.remove('border-purple-600', 'bg-purple-100');
+                btn.classList.add('border-gray-200');
+            });
+            
+            // Marcar respuesta seleccionada
+            buttonElement.classList.remove('border-gray-200');
+            buttonElement.classList.add('border-purple-600', 'bg-purple-100');
+            
+            selectedAnswer = answerIndex;
+            document.getElementById('nextButton').disabled = false;
+        }
+
+        function nextQuestion() {
+            if (selectedAnswer === null) return;
+            
+            // Verificar respuesta
+            if (selectedAnswer === currentQuiz.questions[currentQuestionIndex].correct) {
+                score++;
+            }
+            
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < currentQuiz.questions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quizModal').classList.add('hidden');
+            
+            const percentage = (score / currentQuiz.questions.length) * 100;
+            document.getElementById('finalScore').textContent = `${score}/${currentQuiz.questions.length} (${percentage}%)`;
+            
+            const resultEmoji = document.getElementById('resultEmoji');
+            if (percentage >= 80) {
+                resultEmoji.textContent = '🎉';
+            } else if (percentage >= 60) {
+                resultEmoji.textContent = '👍';
+            } else {
+                resultEmoji.textContent = '💪';
+            }
+            
+            document.getElementById('resultsModal').classList.remove('hidden');
+            
+            // Actualizar progreso
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const lessonNumber = currentQuiz === quizzes[1] ? 1 : 2;
+            const statusElement = document.getElementById(`lesson${lessonNumber}Status`);
+            
+            if (score >= 3) { // 60% o más
+                statusElement.classList.remove('bg-gray-400');
+                statusElement.classList.add('bg-green-500');
+                statusElement.innerHTML = '<span class="text-white">✓</span>';
+            }
+        }
+
+        function closeQuiz() {
+            document.getElementById('quizModal').classList.add('hidden');
+        }
+
+        function closeResults() {
+            document.getElementById('resultsModal').classList.add('hidden');
+        }
+
+        function goToMainMenu() {
+            window.location.href = 'index.html?goto=main';
+        }
+
+        // Cargar progreso guardado
+        window.addEventListener('load', function() {
+            // Aquí podrías cargar el progreso desde localStorage si lo deseas
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sensores y Robots - RobotiKids</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One:wght@400&family=Nunito:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+        }
+        
+        .title-font {
+            font-family: 'Fredoka One', cursive;
+        }
+        
+        .sensor-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .sensor-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        
+        .sensor-active {
+            animation: sensorPulse 2s infinite;
+        }
+        
+        @keyframes sensorPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .bounce-in {
+            animation: bounceIn 0.8s ease-out;
+        }
+        
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.3);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .robot-demo {
+            transition: all 0.5s ease;
+        }
+        
+        .sensor-demo-active {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+            background-size: 400% 400%;
+            animation: gradientShift 2s ease infinite;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-400 via-purple-500 to-pink-500 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white/10 backdrop-blur-sm border-b border-white/20 p-4">
+        <div class="container mx-auto flex items-center justify-between">
+            <button onclick="goToMainMenu()" class="bg-white/20 backdrop-blur-sm rounded-full px-4 py-2 border border-white/30 hover:bg-white/30 transition-colors">
+                <span class="text-white font-semibold">← Volver</span>
+            </button>
+            <h1 class="title-font text-2xl text-white text-center flex-1">🔍 Sensores y Robots</h1>
+            <div class="bg-white/20 backdrop-blur-sm rounded-full px-4 py-2 border border-white/30">
+                <span class="text-white font-semibold">Progreso: <span id="progress">0/6</span></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Introducción -->
+        <div id="intro" class="text-center mb-8">
+            <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-8 border border-white/20 max-w-2xl mx-auto bounce-in">
+                <h2 class="title-font text-3xl text-white mb-4">¡Descubre los Sensores!</h2>
+                <p class="text-white/90 text-lg mb-6">Los robots tienen sentidos especiales llamados sensores que les ayudan a entender el mundo. ¡Vamos a explorar cómo funcionan!</p>
+                <button onclick="startExploring()" class="bg-blue-500 text-white px-8 py-4 rounded-2xl text-xl font-bold hover:bg-blue-400 transition-colors transform hover:scale-105">
+                    ¡Explorar Sensores! 🔍
+                </button>
+            </div>
+        </div>
+
+        <!-- Área de Exploración -->
+        <div id="explorationArea" class="hidden">
+            <!-- Robot Demo -->
+            <div class="text-center mb-8">
+                <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-6 border border-white/20 max-w-md mx-auto">
+                    <h3 class="title-font text-xl text-white mb-4">🤖 Robot Explorador</h3>
+                    <div id="robotDemo" class="robot-demo bg-gray-300 w-32 h-32 rounded-full mx-auto flex items-center justify-center text-6xl mb-4">
+                        🤖
+                    </div>
+                    <p id="robotStatus" class="text-white/90">Esperando sensor...</p>
+                </div>
+            </div>
+            
+            <!-- Grid de Sensores -->
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Sensor de Luz -->
+                <div class="sensor-card bg-white/15 backdrop-blur-sm rounded-3xl p-6 border border-white/20" onclick="activateSensor('light')" data-sensor="light">
+                    <div class="text-center">
+                        <div class="text-6xl mb-4">💡</div>
+                        <h3 class="title-font text-xl text-white mb-2">Sensor de Luz</h3>
+                        <p class="text-white/90 text-sm mb-4">Detecta si hay luz o está oscuro</p>
+                        <div class="bg-yellow-500 text-white px-4 py-2 rounded-xl font-semibold">
+                            ¡Tócame!
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sensor de Sonido -->
+                <div class="sensor-card bg-white/15 backdrop-blur-sm rounded-3xl p-6 border border-white/20" onclick="activateSensor('sound')" data-sensor="sound">
+                    <div class="text-center">
+                        <div class="text-6xl mb-4">🔊</div>
+                        <h3 class="title-font text-xl text-white mb-2">Sensor de Sonido</h3>
+                        <p class="text-white/90 text-sm mb-4">Escucha ruidos y sonidos</p>
+                        <div class="bg-green-500 text-white px-4 py-2 rounded-xl font-semibold">
+                            ¡Tócame!
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sensor de Distancia -->
+                <div class="sensor-card bg-white/15 backdrop-blur-sm rounded-3xl p-6 border border-white/20" onclick="activateSensor('distance')" data-sensor="distance">
+                    <div class="text-center">
+                        <div class="text-6xl mb-4">📏</div>
+                        <h3 class="title-font text-xl text-white mb-2">Sensor de Distancia</h3>
+                        <p class="text-white/90 text-sm mb-4">Mide qué tan lejos están las cosas</p>
+                        <div class="bg-blue-500 text-white px-4 py-2 rounded-xl font-semibold">
+                            ¡Tócame!
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sensor de Temperatura -->
+                <div class="sensor-card bg-white/15 backdrop-blur-sm rounded-3xl p-6 border border-white/20" onclick="activateSensor('temperature')" data-sensor="temperature">
+                    <div class="text-center">
+                        <div class="text-6xl mb-4">🌡️</div>
+                        <h3 class="title-font text-xl text-white mb-2">Sensor de Temperatura</h3>
+                        <p class="text-white/90 text-sm mb-4">Siente si hace calor o frío</p>
+                        <div class="bg-red-500 text-white px-4 py-2 rounded-xl font-semibold">
+                            ¡Tócame!
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sensor de Movimiento -->
+                <div class="sensor-card bg-white/15 backdrop-blur-sm rounded-3xl p-6 border border-white/20" onclick="activateSensor('movement')" data-sensor="movement">
+                    <div class="text-center">
+                        <div class="text-6xl mb-4">🏃</div>
+                        <h3 class="title-font text-xl text-white mb-2">Sensor de Movimiento</h3>
+                        <p class="text-white/90 text-sm mb-4">Detecta cuando algo se mueve</p>
+                        <div class="bg-purple-500 text-white px-4 py-2 rounded-xl font-semibold">
+                            ¡Tócame!
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sensor de Color -->
+                <div class="sensor-card bg-white/15 backdrop-blur-sm rounded-3xl p-6 border border-white/20" onclick="activateSensor('color')" data-sensor="color">
+                    <div class="text-center">
+                        <div class="text-6xl mb-4">🌈</div>
+                        <h3 class="title-font text-xl text-white mb-2">Sensor de Color</h3>
+                        <p class="text-white/90 text-sm mb-4">Reconoce diferentes colores</p>
+                        <div class="bg-pink-500 text-white px-4 py-2 rounded-xl font-semibold">
+                            ¡Tócame!
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información del Sensor Activo -->
+        <div id="sensorInfo" class="hidden">
+            <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-8 border border-white/20 max-w-4xl mx-auto">
+                <div class="text-center mb-6">
+                    <div id="sensorIcon" class="text-8xl mb-4">💡</div>
+                    <h3 id="sensorTitle" class="title-font text-3xl text-white mb-4">Sensor de Luz</h3>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="title-font text-xl text-white mb-4">¿Cómo funciona?</h4>
+                        <p id="sensorDescription" class="text-white/90 text-lg mb-6">
+                            El sensor de luz puede detectar si hay mucha o poca luz en el ambiente.
+                        </p>
+                        
+                        <h4 class="title-font text-xl text-white mb-4">¿Para qué sirve?</h4>
+                        <ul id="sensorUses" class="text-white/90 space-y-2">
+                            <li>• Encender luces automáticamente cuando oscurece</li>
+                            <li>• Seguir una linterna</li>
+                            <li>• Ajustar el brillo de una pantalla</li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h4 class="title-font text-xl text-white mb-4">Simulación</h4>
+                        <div id="sensorSimulation" class="bg-white/10 rounded-2xl p-6 text-center">
+                            <div class="text-4xl mb-4">🔆</div>
+                            <p class="text-white/90 mb-4">¡Hay mucha luz!</p>
+                            <div class="bg-yellow-400 h-4 rounded-full mb-2">
+                                <div class="bg-yellow-600 h-4 rounded-full" style="width: 80%"></div>
+                            </div>
+                            <p class="text-white/80 text-sm">Nivel de luz: 80%</p>
+                        </div>
+                        
+                        <button onclick="runSimulation()" class="w-full mt-4 bg-green-500 text-white py-3 rounded-xl font-bold hover:bg-green-400 transition-colors">
+                            🔄 Cambiar Condiciones
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-8">
+                    <button onclick="markAsLearned()" class="bg-blue-500 text-white px-8 py-3 rounded-2xl font-bold hover:bg-blue-400 transition-colors mr-4">
+                        ✅ ¡Entendido!
+                    </button>
+                    <button onclick="closeSensorInfo()" class="bg-gray-500 text-white px-8 py-3 rounded-2xl font-bold hover:bg-gray-400 transition-colors">
+                        ← Volver
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Celebración Final -->
+        <div id="finalCelebration" class="hidden text-center">
+            <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-8 border border-white/20 max-w-2xl mx-auto">
+                <div class="text-6xl mb-4">🏆🔍</div>
+                <h2 class="title-font text-3xl text-white mb-4">¡Experto en Sensores!</h2>
+                <p class="text-white/90 text-lg mb-6">¡Increíble! Ahora conoces todos los sensores que usan los robots para entender el mundo. ¡Eres un verdadero explorador tecnológico!</p>
+                <div class="flex justify-center space-x-4">
+                    <button onclick="resetProgress()" class="bg-blue-500 text-white px-6 py-3 rounded-2xl font-bold hover:bg-blue-400 transition-colors">
+                        🔄 Explorar de nuevo
+                    </button>
+                    <button onclick="goToMainMenu()" class="bg-red-500 text-white px-6 py-3 rounded-2xl font-bold hover:bg-red-400 transition-colors">
+                        🏠 Volver al menú
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let learnedSensors = new Set();
+        let currentSensor = null;
+        
+        const sensorData = {
+            light: {
+                icon: '💡',
+                title: 'Sensor de Luz',
+                description: 'El sensor de luz puede detectar si hay mucha o poca luz en el ambiente. Es como los ojos del robot, pero solo para ver qué tan brillante está todo.',
+                uses: [
+                    '• Encender luces automáticamente cuando oscurece',
+                    '• Seguir una linterna o fuente de luz',
+                    '• Ajustar el brillo de una pantalla',
+                    '• Detectar el día y la noche'
+                ],
+                simulations: [
+                    { icon: '🔆', text: '¡Hay mucha luz!', level: 80, color: 'yellow' },
+                    { icon: '🌙', text: 'Está oscuro', level: 20, color: 'blue' },
+                    { icon: '☀️', text: 'Luz del sol', level: 95, color: 'orange' },
+                    { icon: '💡', text: 'Luz artificial', level: 60, color: 'yellow' }
+                ]
+            },
+            sound: {
+                icon: '🔊',
+                title: 'Sensor de Sonido',
+                description: 'El sensor de sonido es como las orejas del robot. Puede escuchar ruidos, música, voces y otros sonidos del ambiente.',
+                uses: [
+                    '• Responder cuando alguien habla',
+                    '• Detectar ruidos fuertes como alarmas',
+                    '• Seguir música o sonidos',
+                    '• Activarse con aplausos'
+                ],
+                simulations: [
+                    { icon: '🎵', text: '¡Música suave!', level: 40, color: 'green' },
+                    { icon: '📢', text: 'Sonido fuerte', level: 90, color: 'red' },
+                    { icon: '🤫', text: 'Muy silencioso', level: 10, color: 'blue' },
+                    { icon: '👏', text: 'Aplausos', level: 70, color: 'purple' }
+                ]
+            },
+            distance: {
+                icon: '📏',
+                title: 'Sensor de Distancia',
+                description: 'El sensor de distancia puede medir qué tan lejos están los objetos. Funciona como un murciélago, enviando ondas invisibles.',
+                uses: [
+                    '• Evitar chocar con obstáculos',
+                    '• Medir el tamaño de una habitación',
+                    '• Seguir a una persona manteniendo distancia',
+                    '• Detectar cuando algo se acerca'
+                ],
+                simulations: [
+                    { icon: '🚧', text: 'Obstáculo cerca', level: 20, color: 'red' },
+                    { icon: '🏠', text: 'Pared lejana', level: 80, color: 'green' },
+                    { icon: '👋', text: 'Mano acercándose', level: 30, color: 'yellow' },
+                    { icon: '🌌', text: 'Espacio libre', level: 95, color: 'blue' }
+                ]
+            },
+            temperature: {
+                icon: '🌡️',
+                title: 'Sensor de Temperatura',
+                description: 'El sensor de temperatura puede sentir si hace calor o frío, como cuando tocas algo con tus manos para saber si está caliente.',
+                uses: [
+                    '• Controlar la calefacción de una casa',
+                    '• Detectar fuego o calor peligroso',
+                    '• Mantener la comida a la temperatura correcta',
+                    '• Avisar si hace mucho frío'
+                ],
+                simulations: [
+                    { icon: '🔥', text: '¡Muy caliente!', level: 90, color: 'red' },
+                    { icon: '❄️', text: 'Muy frío', level: 10, color: 'blue' },
+                    { icon: '🌡️', text: 'Temperatura normal', level: 50, color: 'green' },
+                    { icon: '☀️', text: 'Día caluroso', level: 75, color: 'orange' }
+                ]
+            },
+            movement: {
+                icon: '🏃',
+                title: 'Sensor de Movimiento',
+                description: 'El sensor de movimiento puede detectar cuando algo se mueve cerca. Es muy útil para saber si hay personas o animales alrededor.',
+                uses: [
+                    '• Encender luces cuando alguien entra',
+                    '• Sistemas de seguridad en casas',
+                    '• Detectar animales en el jardín',
+                    '• Contar cuántas personas pasan'
+                ],
+                simulations: [
+                    { icon: '🚶', text: 'Persona caminando', level: 70, color: 'green' },
+                    { icon: '🐕', text: 'Mascota corriendo', level: 85, color: 'yellow' },
+                    { icon: '🍃', text: 'Hojas moviéndose', level: 30, color: 'blue' },
+                    { icon: '🧍', text: 'Todo quieto', level: 5, color: 'gray' }
+                ]
+            },
+            color: {
+                icon: '🌈',
+                title: 'Sensor de Color',
+                description: 'El sensor de color puede ver y reconocer diferentes colores, como rojo, azul, verde y muchos más. Es como tener ojos que solo se fijan en los colores.',
+                uses: [
+                    '• Separar objetos por colores',
+                    '• Seguir una línea de color específico',
+                    '• Identificar frutas maduras',
+                    '• Juegos de reconocimiento de colores'
+                ],
+                simulations: [
+                    { icon: '🔴', text: 'Color rojo detectado', level: 100, color: 'red' },
+                    { icon: '🔵', text: 'Color azul detectado', level: 100, color: 'blue' },
+                    { icon: '🟢', text: 'Color verde detectado', level: 100, color: 'green' },
+                    { icon: '🟡', text: 'Color amarillo detectado', level: 100, color: 'yellow' }
+                ]
+            }
+        };
+        
+        function startExploring() {
+            document.getElementById('intro').classList.add('hidden');
+            document.getElementById('explorationArea').classList.remove('hidden');
+        }
+        
+        function activateSensor(sensorType) {
+            currentSensor = sensorType;
+            const data = sensorData[sensorType];
+            
+            // Update robot demo
+            const robotDemo = document.getElementById('robotDemo');
+            const robotStatus = document.getElementById('robotStatus');
+            
+            robotDemo.classList.add('sensor-demo-active');
+            robotStatus.textContent = `Usando ${data.title}...`;
+            
+            // Show sensor info
+            document.getElementById('sensorIcon').textContent = data.icon;
+            document.getElementById('sensorTitle').textContent = data.title;
+            document.getElementById('sensorDescription').textContent = data.description;
+            
+            const usesList = document.getElementById('sensorUses');
+            usesList.innerHTML = data.uses.map(use => `<li class="text-white/90">${use}</li>`).join('');
+            
+            // Show first simulation
+            updateSimulation(0);
+            
+            document.getElementById('explorationArea').classList.add('hidden');
+            document.getElementById('sensorInfo').classList.remove('hidden');
+            document.getElementById('sensorInfo').classList.add('fade-in');
+        }
+        
+        function updateSimulation(index = null) {
+            if (!currentSensor) return;
+            
+            const data = sensorData[currentSensor];
+            const simulations = data.simulations;
+            
+            if (index === null) {
+                index = Math.floor(Math.random() * simulations.length);
+            }
+            
+            const sim = simulations[index];
+            const simulation = document.getElementById('sensorSimulation');
+            
+            simulation.innerHTML = `
+                <div class="text-4xl mb-4">${sim.icon}</div>
+                <p class="text-white/90 mb-4">${sim.text}</p>
+                <div class="bg-gray-300 h-4 rounded-full mb-2">
+                    <div class="bg-${sim.color}-400 h-4 rounded-full transition-all duration-1000" style="width: ${sim.level}%"></div>
+                </div>
+                <p class="text-white/80 text-sm">Nivel: ${sim.level}%</p>
+            `;
+        }
+        
+        function runSimulation() {
+            updateSimulation();
+        }
+        
+        function markAsLearned() {
+            if (currentSensor) {
+                learnedSensors.add(currentSensor);
+                
+                // Mark sensor as completed
+                const sensorCard = document.querySelector(`[data-sensor="${currentSensor}"]`);
+                const button = sensorCard.querySelector('div:last-child');
+                button.textContent = '✅ ¡Aprendido!';
+                button.className = 'bg-green-500 text-white px-4 py-2 rounded-xl font-semibold';
+                
+                updateProgress();
+                closeSensorInfo();
+                
+                if (learnedSensors.size === 6) {
+                    setTimeout(showFinalCelebration, 1000);
+                }
+            }
+        }
+        
+        function updateProgress() {
+            document.getElementById('progress').textContent = `${learnedSensors.size}/6`;
+        }
+        
+        function closeSensorInfo() {
+            document.getElementById('sensorInfo').classList.add('hidden');
+            document.getElementById('explorationArea').classList.remove('hidden');
+            
+            // Reset robot demo
+            const robotDemo = document.getElementById('robotDemo');
+            const robotStatus = document.getElementById('robotStatus');
+            
+            robotDemo.classList.remove('sensor-demo-active');
+            robotStatus.textContent = 'Esperando sensor...';
+            
+            currentSensor = null;
+        }
+        
+        function showFinalCelebration() {
+            document.getElementById('explorationArea').classList.add('hidden');
+            document.getElementById('finalCelebration').classList.remove('hidden');
+        }
+        
+        function resetProgress() {
+            learnedSensors.clear();
+            currentSensor = null;
+            
+            // Reset all sensor cards
+            document.querySelectorAll('.sensor-card').forEach(card => {
+                const button = card.querySelector('div:last-child');
+                button.textContent = '¡Tócame!';
+                button.className = button.className.replace('bg-green-500', 'bg-yellow-500');
+            });
+            
+            updateProgress();
+            
+            document.getElementById('finalCelebration').classList.add('hidden');
+            document.getElementById('intro').classList.remove('hidden');
+        }
+        
+        function goToMainMenu() {
+            window.location.href = 'index.html?goto=main';
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateProgress();
+        });
+    </script>
+</body>
+</html>

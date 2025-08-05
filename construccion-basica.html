@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Construcción Básica - RobotiKids</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One:wght@400&family=Nunito:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+        }
+        
+        .title-font {
+            font-family: 'Fredoka One', cursive;
+        }
+        
+        .robot-part {
+            transition: all 0.3s ease;
+            cursor: grab;
+        }
+        
+        .robot-part:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        
+        .robot-part:active {
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+        
+        .drop-zone {
+            transition: all 0.3s ease;
+        }
+        
+        .drop-zone.drag-over {
+            background-color: rgba(59, 130, 246, 0.3);
+            border: 3px dashed #3b82f6;
+            transform: scale(1.05);
+        }
+        
+        .placed-part {
+            animation: placeAnimation 0.5s ease-out;
+        }
+        
+        @keyframes placeAnimation {
+            0% {
+                transform: scale(0.5) rotate(180deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.2) rotate(90deg);
+                opacity: 0.7;
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+        
+        .bounce-in {
+            animation: bounceIn 0.8s ease-out;
+        }
+        
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.3);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .robot-complete {
+            animation: robotCelebration 2s ease-in-out infinite;
+        }
+        
+        @keyframes robotCelebration {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.05) rotate(2deg); }
+            75% { transform: scale(1.05) rotate(-2deg); }
+        }
+        
+        .sparkle {
+            animation: sparkle 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+        
+        .part-info {
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+        
+        .part-info.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-400 via-blue-500 to-green-500 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white/10 backdrop-blur-sm border-b border-white/20 p-4">
+        <div class="container mx-auto flex items-center justify-between">
+            <button onclick="goToMainMenu()" class="bg-white/20 backdrop-blur-sm rounded-full px-4 py-2 border border-white/30 hover:bg-white/30 transition-colors">
+                <span class="text-white font-semibold">← Volver</span>
+            </button>
+            <h1 class="title-font text-2xl text-white text-center flex-1">🔧 Construcción Básica</h1>
+            <div class="bg-white/20 backdrop-blur-sm rounded-full px-4 py-2 border border-white/30">
+                <span class="text-white font-semibold">Partes: <span id="partsCount">0/6</span></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Introducción -->
+        <div id="intro" class="text-center mb-8">
+            <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-8 border border-white/20 max-w-2xl mx-auto bounce-in">
+                <h2 class="title-font text-3xl text-white mb-4">¡Construye tu Robot!</h2>
+                <p class="text-white/90 text-lg mb-6">Arrastra las partes del robot al lugar correcto. ¡Aprende qué hace cada parte mientras construyes!</p>
+                <button onclick="startBuilding()" class="bg-purple-500 text-white px-8 py-4 rounded-2xl text-xl font-bold hover:bg-purple-400 transition-colors transform hover:scale-105">
+                    ¡Empezar a Construir! 🔧
+                </button>
+            </div>
+        </div>
+
+        <!-- Área de Construcción -->
+        <div id="buildingArea" class="hidden">
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Panel de Partes -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-6 border border-white/20">
+                        <h3 class="title-font text-xl text-white mb-4 text-center">🧩 Partes del Robot</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="robot-part bg-yellow-400 text-purple-800 p-4 rounded-2xl text-center font-bold" draggable="true" data-part="head">
+                                <div class="text-3xl mb-2">🤖</div>
+                                <div>Cabeza</div>
+                            </div>
+                            
+                            <div class="robot-part bg-blue-400 text-white p-4 rounded-2xl text-center font-bold" draggable="true" data-part="body">
+                                <div class="text-3xl mb-2">📦</div>
+                                <div>Cuerpo</div>
+                            </div>
+                            
+                            <div class="robot-part bg-green-400 text-white p-4 rounded-2xl text-center font-bold" draggable="true" data-part="leftarm">
+                                <div class="text-3xl mb-2">🦾</div>
+                                <div>Brazo Izquierdo</div>
+                            </div>
+                            
+                            <div class="robot-part bg-green-400 text-white p-4 rounded-2xl text-center font-bold" draggable="true" data-part="rightarm">
+                                <div class="text-3xl mb-2">🦾</div>
+                                <div>Brazo Derecho</div>
+                            </div>
+                            
+                            <div class="robot-part bg-red-400 text-white p-4 rounded-2xl text-center font-bold" draggable="true" data-part="leftleg">
+                                <div class="text-3xl mb-2">🦵</div>
+                                <div>Pierna Izquierda</div>
+                            </div>
+                            
+                            <div class="robot-part bg-red-400 text-white p-4 rounded-2xl text-center font-bold" draggable="true" data-part="rightleg">
+                                <div class="text-3xl mb-2">🦵</div>
+                                <div>Pierna Derecha</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6">
+                            <button onclick="resetRobot()" class="w-full bg-red-600 text-white py-3 rounded-2xl font-bold hover:bg-red-500 transition-colors">
+                                🔄 Empezar de nuevo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Área de Construcción del Robot -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-6 border border-white/20">
+                        <h3 class="title-font text-xl text-white mb-4 text-center">🤖 Tu Robot</h3>
+                        
+                        <div class="relative mx-auto" style="width: 300px; height: 400px;">
+                            <!-- Zona para la cabeza -->
+                            <div class="drop-zone absolute top-0 left-1/2 transform -translate-x-1/2 w-20 h-20 border-2 border-dashed border-white/50 rounded-full flex items-center justify-center" data-part="head">
+                                <span class="text-white/60 text-sm">Cabeza</span>
+                            </div>
+                            
+                            <!-- Zona para el cuerpo -->
+                            <div class="drop-zone absolute top-24 left-1/2 transform -translate-x-1/2 w-24 h-32 border-2 border-dashed border-white/50 rounded-2xl flex items-center justify-center" data-part="body">
+                                <span class="text-white/60 text-sm">Cuerpo</span>
+                            </div>
+                            
+                            <!-- Zona para brazo izquierdo -->
+                            <div class="drop-zone absolute top-28 left-8 w-16 h-20 border-2 border-dashed border-white/50 rounded-xl flex items-center justify-center" data-part="leftarm">
+                                <span class="text-white/60 text-xs">Brazo Izq.</span>
+                            </div>
+                            
+                            <!-- Zona para brazo derecho -->
+                            <div class="drop-zone absolute top-28 right-8 w-16 h-20 border-2 border-dashed border-white/50 rounded-xl flex items-center justify-center" data-part="rightarm">
+                                <span class="text-white/60 text-xs">Brazo Der.</span>
+                            </div>
+                            
+                            <!-- Zona para pierna izquierda -->
+                            <div class="drop-zone absolute bottom-0 left-20 w-16 h-24 border-2 border-dashed border-white/50 rounded-xl flex items-center justify-center" data-part="leftleg">
+                                <span class="text-white/60 text-xs">Pierna Izq.</span>
+                            </div>
+                            
+                            <!-- Zona para pierna derecha -->
+                            <div class="drop-zone absolute bottom-0 right-20 w-16 h-24 border-2 border-dashed border-white/50 rounded-xl flex items-center justify-center" data-part="rightleg">
+                                <span class="text-white/60 text-xs">Pierna Der.</span>
+                            </div>
+                            
+                            <!-- Efectos de celebración -->
+                            <div id="sparkles" class="hidden">
+                                <div class="sparkle absolute top-4 left-4 text-2xl">✨</div>
+                                <div class="sparkle absolute top-4 right-4 text-2xl">⭐</div>
+                                <div class="sparkle absolute bottom-4 left-4 text-2xl">🌟</div>
+                                <div class="sparkle absolute bottom-4 right-4 text-2xl">💫</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información de la Parte -->
+        <div id="partInfo" class="part-info mt-8">
+            <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-6 border border-white/20 max-w-2xl mx-auto">
+                <div class="text-center">
+                    <div id="partIcon" class="text-6xl mb-4">🤖</div>
+                    <h3 id="partTitle" class="title-font text-2xl text-white mb-4">Cabeza del Robot</h3>
+                    <p id="partDescription" class="text-white/90 text-lg">
+                        La cabeza del robot contiene los sensores principales como cámaras y micrófonos que le ayudan a ver y escuchar.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Celebración Final -->
+        <div id="finalCelebration" class="hidden text-center">
+            <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-8 border border-white/20 max-w-2xl mx-auto">
+                <div class="text-6xl mb-4">🎉🤖</div>
+                <h2 class="title-font text-3xl text-white mb-4">¡Robot Completado!</h2>
+                <p class="text-white/90 text-lg mb-6">¡Excelente trabajo! Has construido tu primer robot y aprendido sobre todas sus partes importantes. ¡Eres un verdadero constructor de robots!</p>
+                <div class="flex justify-center space-x-4">
+                    <button onclick="resetRobot()" class="bg-purple-500 text-white px-6 py-3 rounded-2xl font-bold hover:bg-purple-400 transition-colors">
+                        🔄 Construir otro
+                    </button>
+                    <button onclick="goToMainMenu()" class="bg-red-500 text-white px-6 py-3 rounded-2xl font-bold hover:bg-red-400 transition-colors">
+                        🏠 Volver al menú
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let placedParts = new Set();
+        let currentPart = null;
+        
+        const partInfo = {
+            head: {
+                icon: '🤖',
+                title: 'Cabeza del Robot',
+                description: 'La cabeza del robot contiene los sensores principales como cámaras y micrófonos que le ayudan a ver y escuchar el mundo.'
+            },
+            body: {
+                icon: '📦',
+                title: 'Cuerpo del Robot',
+                description: 'El cuerpo es el centro del robot. Aquí están la computadora principal, las baterías y todos los circuitos importantes.'
+            },
+            leftarm: {
+                icon: '🦾',
+                title: 'Brazo Izquierdo',
+                description: 'Los brazos del robot le permiten agarrar, mover y manipular objetos. ¡Son como nuestras manos pero mecánicas!'
+            },
+            rightarm: {
+                icon: '🦾',
+                title: 'Brazo Derecho',
+                description: 'Los brazos del robot le permiten agarrar, mover y manipular objetos. ¡Son como nuestras manos pero mecánicas!'
+            },
+            leftleg: {
+                icon: '🦵',
+                title: 'Pierna Izquierda',
+                description: 'Las piernas del robot le permiten caminar, correr y moverse de un lugar a otro. ¡Son como nuestros pies!'
+            },
+            rightleg: {
+                icon: '🦵',
+                title: 'Pierna Derecha',
+                description: 'Las piernas del robot le permiten caminar, correr y moverse de un lugar a otro. ¡Son como nuestros pies!'
+            }
+        };
+        
+        function startBuilding() {
+            document.getElementById('intro').classList.add('hidden');
+            document.getElementById('buildingArea').classList.remove('hidden');
+            setupDragAndDrop();
+        }
+        
+        function setupDragAndDrop() {
+            const robotParts = document.querySelectorAll('.robot-part');
+            const dropZones = document.querySelectorAll('.drop-zone');
+            
+            robotParts.forEach(part => {
+                part.addEventListener('dragstart', handleDragStart);
+            });
+            
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragover', handleDragOver);
+                zone.addEventListener('drop', handleDrop);
+                zone.addEventListener('dragleave', handleDragLeave);
+            });
+        }
+        
+        function handleDragStart(e) {
+            currentPart = e.target.dataset.part;
+            e.dataTransfer.setData('text/plain', currentPart);
+        }
+        
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('drag-over');
+        }
+        
+        function handleDragLeave(e) {
+            e.currentTarget.classList.remove('drag-over');
+        }
+        
+        function handleDrop(e) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+            
+            const partType = e.dataTransfer.getData('text/plain');
+            const dropZone = e.currentTarget;
+            const expectedPart = dropZone.dataset.part;
+            
+            if (partType === expectedPart && !placedParts.has(partType)) {
+                placePart(partType, dropZone);
+            } else if (placedParts.has(partType)) {
+                showMessage('¡Esta parte ya está colocada!');
+            } else {
+                showMessage('¡Esa parte no va ahí! Intenta con otra zona.');
+            }
+        }
+        
+        function placePart(partType, dropZone) {
+            placedParts.add(partType);
+            
+            // Crear el elemento de la parte colocada
+            const partElement = document.createElement('div');
+            partElement.className = 'placed-part w-full h-full flex items-center justify-center text-4xl';
+            
+            let icon = '';
+            switch (partType) {
+                case 'head': icon = '🤖'; break;
+                case 'body': icon = '📦'; break;
+                case 'leftarm': case 'rightarm': icon = '🦾'; break;
+                case 'leftleg': case 'rightleg': icon = '🦵'; break;
+            }
+            
+            partElement.innerHTML = icon;
+            
+            // Limpiar la zona y añadir la parte
+            dropZone.innerHTML = '';
+            dropZone.appendChild(partElement);
+            dropZone.classList.add('bg-white/20');
+            
+            // Ocultar la parte del panel
+            const originalPart = document.querySelector(`[data-part="${partType}"]`);
+            originalPart.style.opacity = '0.3';
+            originalPart.draggable = false;
+            
+            // Mostrar información de la parte
+            showPartInfo(partType);
+            
+            // Actualizar contador
+            updatePartsCount();
+            
+            // Verificar si el robot está completo
+            if (placedParts.size === 6) {
+                setTimeout(showFinalCelebration, 1000);
+            }
+        }
+        
+        function showPartInfo(partType) {
+            const info = partInfo[partType];
+            
+            document.getElementById('partIcon').textContent = info.icon;
+            document.getElementById('partTitle').textContent = info.title;
+            document.getElementById('partDescription').textContent = info.description;
+            
+            const partInfoElement = document.getElementById('partInfo');
+            partInfoElement.classList.add('show');
+            
+            // Ocultar después de 4 segundos
+            setTimeout(() => {
+                partInfoElement.classList.remove('show');
+            }, 4000);
+        }
+        
+        function updatePartsCount() {
+            document.getElementById('partsCount').textContent = `${placedParts.size}/6`;
+        }
+        
+        function showMessage(message) {
+            // Crear un mensaje temporal
+            const messageElement = document.createElement('div');
+            messageElement.className = 'fixed top-20 left-1/2 transform -translate-x-1/2 bg-red-500 text-white px-6 py-3 rounded-2xl font-bold z-50';
+            messageElement.textContent = message;
+            
+            document.body.appendChild(messageElement);
+            
+            setTimeout(() => {
+                messageElement.remove();
+            }, 3000);
+        }
+        
+        function showFinalCelebration() {
+            // Añadir efectos de celebración
+            const robotArea = document.querySelector('.relative.mx-auto');
+            robotArea.classList.add('robot-complete');
+            
+            document.getElementById('sparkles').classList.remove('hidden');
+            
+            // Mostrar celebración final
+            setTimeout(() => {
+                document.getElementById('buildingArea').classList.add('hidden');
+                document.getElementById('partInfo').classList.add('hidden');
+                document.getElementById('finalCelebration').classList.remove('hidden');
+            }, 2000);
+        }
+        
+        function resetRobot() {
+            placedParts.clear();
+            
+            // Restaurar zonas de drop
+            const dropZones = document.querySelectorAll('.drop-zone');
+            dropZones.forEach(zone => {
+                const partType = zone.dataset.part;
+                let label = '';
+                
+                switch (partType) {
+                    case 'head': label = 'Cabeza'; break;
+                    case 'body': label = 'Cuerpo'; break;
+                    case 'leftarm': label = 'Brazo Izq.'; break;
+                    case 'rightarm': label = 'Brazo Der.'; break;
+                    case 'leftleg': label = 'Pierna Izq.'; break;
+                    case 'rightleg': label = 'Pierna Der.'; break;
+                }
+                
+                zone.innerHTML = `<span class="text-white/60 text-sm">${label}</span>`;
+                zone.classList.remove('bg-white/20');
+            });
+            
+            // Restaurar partes del panel
+            const robotParts = document.querySelectorAll('.robot-part');
+            robotParts.forEach(part => {
+                part.style.opacity = '1';
+                part.draggable = true;
+            });
+            
+            // Limpiar efectos
+            const robotArea = document.querySelector('.relative.mx-auto');
+            if (robotArea) {
+                robotArea.classList.remove('robot-complete');
+            }
+            
+            document.getElementById('sparkles').classList.add('hidden');
+            document.getElementById('partInfo').classList.remove('show');
+            
+            // Actualizar contador
+            updatePartsCount();
+            
+            // Mostrar área de construcción
+            document.getElementById('finalCelebration').classList.add('hidden');
+            document.getElementById('buildingArea').classList.remove('hidden');
+        }
+        
+        function goToMainMenu() {
+            window.location.href = 'index.html?goto=main';
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updatePartsCount();
+        });
+    </script>
+</body>
+</html>

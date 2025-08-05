@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programación Visual - RobotiKids</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One:wght@400&family=Nunito:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+        }
+        
+        .title-font {
+            font-family: 'Fredoka One', cursive;
+        }
+        
+        .code-block {
+            transition: all 0.3s ease;
+            cursor: grab;
+        }
+        
+        .code-block:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        
+        .code-block:active {
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+        
+        .drop-zone {
+            min-height: 60px;
+            transition: all 0.3s ease;
+        }
+        
+        .drop-zone.drag-over {
+            background-color: rgba(59, 130, 246, 0.2);
+            border: 2px dashed #3b82f6;
+        }
+        
+        .robot-moving {
+            transition: all 1s ease-in-out;
+        }
+        
+        .executing {
+            animation: pulse 0.5s ease-in-out;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .grid-cell {
+            width: 60px;
+            height: 60px;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .robot {
+            width: 50px;
+            height: 50px;
+            transition: all 0.8s ease-in-out;
+        }
+        
+        .bounce-in {
+            animation: bounceIn 0.8s ease-out;
+        }
+        
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.3);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-400 via-pink-500 to-red-500 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white/10 backdrop-blur-sm border-b border-white/20 p-4">
+        <div class="container mx-auto flex items-center justify-between">
+            <button onclick="goToMainMenu()" class="bg-white/20 backdrop-blur-sm rounded-full px-4 py-2 border border-white/30 hover:bg-white/30 transition-colors">
+                <span class="text-white font-semibold">← Volver</span>
+            </button>
+            <h1 class="title-font text-2xl text-white text-center flex-1">🧠 Programación Visual</h1>
+            <div class="bg-white/20 backdrop-blur-sm rounded-full px-4 py-2 border border-white/30">
+                <span class="text-white font-semibold">Nivel: <span id="currentLevel">1</span></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Introducción -->
+        <div id="intro" class="text-center mb-8">
+            <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-8 border border-white/20 max-w-2xl mx-auto bounce-in">
+                <h2 class="title-font text-3xl text-white mb-4">¡Programa tu Robot!</h2>
+                <p class="text-white/90 text-lg mb-6">Arrastra los bloques de código para crear un programa que lleve al robot hasta la estrella. ¡Es como armar un rompecabezas!</p>
+                <button onclick="startProgramming()" class="bg-red-500 text-white px-8 py-4 rounded-2xl text-xl font-bold hover:bg-red-400 transition-colors transform hover:scale-105">
+                    ¡Empezar a Programar! 💻
+                </button>
+            </div>
+        </div>
+
+        <!-- Área de Programación -->
+        <div id="programmingArea" class="hidden">
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Panel de Bloques -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-6 border border-white/20">
+                        <h3 class="title-font text-xl text-white mb-4 text-center">🧩 Bloques de Código</h3>
+                        
+                        <div class="space-y-3">
+                            <div class="code-block bg-blue-500 text-white p-3 rounded-xl text-center font-bold" draggable="true" data-action="forward">
+                                ⬆️ Avanzar
+                            </div>
+                            
+                            <div class="code-block bg-green-500 text-white p-3 rounded-xl text-center font-bold" draggable="true" data-action="turn-right">
+                                ➡️ Girar Derecha
+                            </div>
+                            
+                            <div class="code-block bg-yellow-500 text-white p-3 rounded-xl text-center font-bold" draggable="true" data-action="turn-left">
+                                ⬅️ Girar Izquierda
+                            </div>
+                            
+                            <div class="code-block bg-purple-500 text-white p-3 rounded-xl text-center font-bold" draggable="true" data-action="repeat">
+                                🔄 Repetir 2 veces
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 space-y-2">
+                            <button onclick="executeProgram()" class="w-full bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-500 transition-colors">
+                                ▶️ Ejecutar Programa
+                            </button>
+                            
+                            <button onclick="clearProgram()" class="w-full bg-red-600 text-white py-3 rounded-xl font-bold hover:bg-red-500 transition-colors">
+                                🗑️ Limpiar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Área de Construcción del Programa -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-6 border border-white/20">
+                        <h3 class="title-font text-xl text-white mb-4 text-center">📝 Tu Programa</h3>
+                        
+                        <div id="programArea" class="space-y-2 min-h-96">
+                            <div class="drop-zone bg-white/10 border-2 border-dashed border-white/30 rounded-xl p-4 text-center text-white/60">
+                                Arrastra los bloques aquí
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Simulador del Robot -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-6 border border-white/20">
+                        <h3 class="title-font text-xl text-white mb-4 text-center">🤖 Simulador</h3>
+                        
+                        <div id="robotGrid" class="grid grid-cols-5 gap-1 bg-white/20 p-4 rounded-xl mx-auto" style="width: fit-content;">
+                            <!-- Grid will be generated by JavaScript -->
+                        </div>
+                        
+                        <div class="mt-4 text-center">
+                            <p class="text-white/90 text-sm mb-2">Objetivo: Lleva al robot 🤖 hasta la estrella ⭐</p>
+                            <div id="levelInfo" class="text-white/80 text-xs">
+                                Nivel 1: Movimiento básico
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información sobre Programación -->
+        <div id="infoSection" class="hidden mt-8">
+            <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-8 border border-white/20">
+                <h3 class="title-font text-2xl text-white text-center mb-6">🎓 Aprende sobre Programación</h3>
+                
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white/10 rounded-2xl p-6 text-center">
+                        <div class="text-4xl mb-4">📋</div>
+                        <h4 class="font-bold text-white text-lg mb-2">Secuencia</h4>
+                        <p class="text-white/90 text-sm">Los robots siguen instrucciones en orden, una después de otra.</p>
+                    </div>
+                    
+                    <div class="bg-white/10 rounded-2xl p-6 text-center">
+                        <div class="text-4xl mb-4">🔄</div>
+                        <h4 class="font-bold text-white text-lg mb-2">Repetición</h4>
+                        <p class="text-white/90 text-sm">Podemos repetir acciones para hacer el programa más corto.</p>
+                    </div>
+                    
+                    <div class="bg-white/10 rounded-2xl p-6 text-center">
+                        <div class="text-4xl mb-4">🧩</div>
+                        <h4 class="font-bold text-white text-lg mb-2">Bloques</h4>
+                        <p class="text-white/90 text-sm">Cada bloque es una instrucción que el robot puede entender.</p>
+                    </div>
+                    
+                    <div class="bg-white/10 rounded-2xl p-6 text-center">
+                        <div class="text-4xl mb-4">🎯</div>
+                        <h4 class="font-bold text-white text-lg mb-2">Objetivo</h4>
+                        <p class="text-white/90 text-sm">Siempre programamos para lograr una meta específica.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Celebración de Nivel -->
+        <div id="levelComplete" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-3xl p-8 max-w-md mx-4 text-center">
+                <div class="text-6xl mb-4">🎉</div>
+                <h2 class="title-font text-2xl text-gray-800 mb-4">¡Nivel Completado!</h2>
+                <p class="text-gray-600 mb-6">¡Excelente trabajo! Tu robot llegó a la estrella.</p>
+                <button onclick="nextLevel()" class="bg-purple-500 text-white px-6 py-3 rounded-2xl font-bold hover:bg-purple-400 transition-colors mr-2">
+                    Siguiente Nivel ➡️
+                </button>
+                <button onclick="closeLevelComplete()" class="bg-gray-500 text-white px-6 py-3 rounded-2xl font-bold hover:bg-gray-400 transition-colors">
+                    Continuar
+                </button>
+            </div>
+        </div>
+
+        <!-- Celebración Final -->
+        <div id="finalCelebration" class="hidden text-center">
+            <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-8 border border-white/20 max-w-2xl mx-auto">
+                <div class="text-6xl mb-4">🏆💻</div>
+                <h2 class="title-font text-3xl text-white mb-4">¡Programador Experto!</h2>
+                <p class="text-white/90 text-lg mb-6">¡Has completado todos los niveles! Ahora sabes cómo programar robots usando bloques de código. ¡Eres increíble!</p>
+                <div class="flex justify-center space-x-4">
+                    <button onclick="resetAllLevels()" class="bg-purple-500 text-white px-6 py-3 rounded-2xl font-bold hover:bg-purple-400 transition-colors">
+                        🔄 Empezar de nuevo
+                    </button>
+                    <button onclick="goToMainMenu()" class="bg-red-500 text-white px-6 py-3 rounded-2xl font-bold hover:bg-red-400 transition-colors">
+                        🏠 Volver al menú
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let currentLevel = 1;
+        let robotPosition = { x: 0, y: 4 }; // Bottom left
+        let robotDirection = 0; // 0: up, 1: right, 2: down, 3: left
+        let program = [];
+        let isExecuting = false;
+        
+        const levels = [
+            { target: { x: 2, y: 2 }, description: "Movimiento básico" },
+            { target: { x: 4, y: 0 }, description: "Giros y movimiento" },
+            { target: { x: 0, y: 0 }, description: "Navegación compleja" },
+            { target: { x: 4, y: 4 }, description: "Desafío final" }
+        ];
+        
+        function startProgramming() {
+            document.getElementById('intro').classList.add('hidden');
+            document.getElementById('programmingArea').classList.remove('hidden');
+            document.getElementById('infoSection').classList.remove('hidden');
+            initializeGrid();
+            setupDragAndDrop();
+        }
+        
+        function initializeGrid() {
+            const grid = document.getElementById('robotGrid');
+            grid.innerHTML = '';
+            
+            for (let y = 0; y < 5; y++) {
+                for (let x = 0; x < 5; x++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'grid-cell bg-white/30 flex items-center justify-center';
+                    cell.dataset.x = x;
+                    cell.dataset.y = y;
+                    
+                    if (x === robotPosition.x && y === robotPosition.y) {
+                        cell.innerHTML = '🤖';
+                        cell.classList.add('robot');
+                    } else if (x === levels[currentLevel - 1].target.x && y === levels[currentLevel - 1].target.y) {
+                        cell.innerHTML = '⭐';
+                    }
+                    
+                    grid.appendChild(cell);
+                }
+            }
+            
+            updateLevelInfo();
+        }
+        
+        function updateLevelInfo() {
+            document.getElementById('currentLevel').textContent = currentLevel;
+            document.getElementById('levelInfo').textContent = `Nivel ${currentLevel}: ${levels[currentLevel - 1].description}`;
+        }
+        
+        function setupDragAndDrop() {
+            const codeBlocks = document.querySelectorAll('.code-block');
+            const programArea = document.getElementById('programArea');
+            
+            codeBlocks.forEach(block => {
+                block.addEventListener('dragstart', handleDragStart);
+            });
+            
+            programArea.addEventListener('dragover', handleDragOver);
+            programArea.addEventListener('drop', handleDrop);
+        }
+        
+        function handleDragStart(e) {
+            e.dataTransfer.setData('text/plain', e.target.dataset.action);
+            e.dataTransfer.setData('text/html', e.target.outerHTML);
+        }
+        
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('drag-over');
+        }
+        
+        function handleDrop(e) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+            
+            const action = e.dataTransfer.getData('text/plain');
+            const blockHTML = e.dataTransfer.getData('text/html');
+            
+            if (action && program.length < 10) {
+                program.push(action);
+                addBlockToProgram(blockHTML, action);
+            }
+        }
+        
+        function addBlockToProgram(blockHTML, action) {
+            const programArea = document.getElementById('programArea');
+            const dropZone = programArea.querySelector('.drop-zone');
+            
+            if (dropZone && dropZone.textContent.includes('Arrastra')) {
+                dropZone.remove();
+            }
+            
+            const blockContainer = document.createElement('div');
+            blockContainer.className = 'relative';
+            blockContainer.innerHTML = blockHTML + '<button onclick="removeBlock(this)" class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 text-xs hover:bg-red-400">×</button>';
+            
+            const block = blockContainer.querySelector('.code-block');
+            block.draggable = false;
+            block.classList.add('cursor-default');
+            
+            programArea.appendChild(blockContainer);
+        }
+        
+        function removeBlock(button) {
+            const blockContainer = button.parentElement;
+            const index = Array.from(blockContainer.parentElement.children).indexOf(blockContainer);
+            program.splice(index, 1);
+            blockContainer.remove();
+            
+            if (program.length === 0) {
+                addEmptyDropZone();
+            }
+        }
+        
+        function addEmptyDropZone() {
+            const programArea = document.getElementById('programArea');
+            const dropZone = document.createElement('div');
+            dropZone.className = 'drop-zone bg-white/10 border-2 border-dashed border-white/30 rounded-xl p-4 text-center text-white/60';
+            dropZone.textContent = 'Arrastra los bloques aquí';
+            programArea.appendChild(dropZone);
+        }
+        
+        function clearProgram() {
+            program = [];
+            const programArea = document.getElementById('programArea');
+            programArea.innerHTML = '';
+            addEmptyDropZone();
+        }
+        
+        async function executeProgram() {
+            if (isExecuting || program.length === 0) return;
+            
+            isExecuting = true;
+            
+            for (let i = 0; i < program.length; i++) {
+                const action = program[i];
+                highlightCurrentBlock(i);
+                
+                if (action === 'repeat') {
+                    // Execute next two commands twice
+                    for (let repeat = 0; repeat < 2; repeat++) {
+                        if (i + 1 < program.length) {
+                            await executeAction(program[i + 1]);
+                        }
+                        if (i + 2 < program.length) {
+                            await executeAction(program[i + 2]);
+                        }
+                    }
+                    i += 2; // Skip the repeated commands
+                } else {
+                    await executeAction(action);
+                }
+                
+                removeHighlight(i);
+                
+                if (checkWin()) {
+                    isExecuting = false;
+                    setTimeout(showLevelComplete, 500);
+                    return;
+                }
+            }
+            
+            isExecuting = false;
+        }
+        
+        function highlightCurrentBlock(index) {
+            const programArea = document.getElementById('programArea');
+            const blocks = programArea.children;
+            if (blocks[index]) {
+                blocks[index].classList.add('executing');
+            }
+        }
+        
+        function removeHighlight(index) {
+            const programArea = document.getElementById('programArea');
+            const blocks = programArea.children;
+            if (blocks[index]) {
+                blocks[index].classList.remove('executing');
+            }
+        }
+        
+        async function executeAction(action) {
+            switch (action) {
+                case 'forward':
+                    moveRobot();
+                    break;
+                case 'turn-right':
+                    robotDirection = (robotDirection + 1) % 4;
+                    updateRobotDisplay();
+                    break;
+                case 'turn-left':
+                    robotDirection = (robotDirection + 3) % 4;
+                    updateRobotDisplay();
+                    break;
+            }
+            
+            await new Promise(resolve => setTimeout(resolve, 800));
+        }
+        
+        function moveRobot() {
+            const directions = [
+                { x: 0, y: -1 }, // up
+                { x: 1, y: 0 },  // right
+                { x: 0, y: 1 },  // down
+                { x: -1, y: 0 }  // left
+            ];
+            
+            const dir = directions[robotDirection];
+            const newX = robotPosition.x + dir.x;
+            const newY = robotPosition.y + dir.y;
+            
+            if (newX >= 0 && newX < 5 && newY >= 0 && newY < 5) {
+                robotPosition.x = newX;
+                robotPosition.y = newY;
+                updateRobotDisplay();
+            }
+        }
+        
+        function updateRobotDisplay() {
+            const grid = document.getElementById('robotGrid');
+            const cells = grid.children;
+            
+            // Clear robot from all cells
+            Array.from(cells).forEach(cell => {
+                if (cell.innerHTML === '🤖') {
+                    cell.innerHTML = '';
+                }
+            });
+            
+            // Place robot in new position
+            const robotCell = grid.children[robotPosition.y * 5 + robotPosition.x];
+            robotCell.innerHTML = '🤖';
+        }
+        
+        function checkWin() {
+            const target = levels[currentLevel - 1].target;
+            return robotPosition.x === target.x && robotPosition.y === target.y;
+        }
+        
+        function showLevelComplete() {
+            document.getElementById('levelComplete').classList.remove('hidden');
+        }
+        
+        function closeLevelComplete() {
+            document.getElementById('levelComplete').classList.add('hidden');
+        }
+        
+        function nextLevel() {
+            currentLevel++;
+            
+            if (currentLevel > levels.length) {
+                showFinalCelebration();
+                return;
+            }
+            
+            robotPosition = { x: 0, y: 4 };
+            robotDirection = 0;
+            clearProgram();
+            initializeGrid();
+            closeLevelComplete();
+        }
+        
+        function showFinalCelebration() {
+            document.getElementById('programmingArea').classList.add('hidden');
+            document.getElementById('infoSection').classList.add('hidden');
+            document.getElementById('levelComplete').classList.add('hidden');
+            document.getElementById('finalCelebration').classList.remove('hidden');
+        }
+        
+        function resetAllLevels() {
+            currentLevel = 1;
+            robotPosition = { x: 0, y: 4 };
+            robotDirection = 0;
+            program = [];
+            
+            document.getElementById('finalCelebration').classList.add('hidden');
+            document.getElementById('intro').classList.remove('hidden');
+            document.getElementById('programmingArea').classList.add('hidden');
+            document.getElementById('infoSection').classList.add('hidden');
+        }
+        
+        function goToMainMenu() {
+            window.location.href = 'index.html?goto=main';
+        }
+        
+        // Initialize drag and drop when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add event listeners for drag and drop
+            document.addEventListener('dragover', function(e) {
+                e.preventDefault();
+            });
+            
+            document.addEventListener('dragleave', function(e) {
+                if (e.target.classList.contains('drop-zone')) {
+                    e.target.classList.remove('drag-over');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

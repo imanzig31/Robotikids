@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio Virtual - RobotiKids</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One:wght@400&family=Nunito:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+        }
+        
+        .title-font {
+            font-family: 'Fredoka One', cursive;
+        }
+        
+        .experiment-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .experiment-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+        }
+        
+        .experiment-card.completed {
+            background: linear-gradient(135deg, #10b981, #059669);
+            transform: scale(0.95);
+        }
+        
+        .robot-simulator {
+            background: linear-gradient(135deg, #1e293b, #334155);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .robot-avatar {
+            transition: all 0.5s ease;
+        }
+        
+        .robot-moving {
+            animation: robotMove 2s ease-in-out;
+        }
+        
+        @keyframes robotMove {
+            0% { transform: translateX(0); }
+            50% { transform: translateX(50px); }
+            100% { transform: translateX(0); }
+        }
+        
+        .sensor-active {
+            animation: sensorPulse 1s ease-in-out infinite;
+        }
+        
+        @keyframes sensorPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+        }
+        
+        .experiment-result {
+            animation: resultAppear 0.8s ease-out;
+        }
+        
+        @keyframes resultAppear {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .control-button {
+            transition: all 0.3s ease;
+        }
+        
+        .control-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .control-button:active {
+            transform: scale(0.95);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .bounce-in {
+            animation: bounceIn 0.8s ease-out;
+        }
+        
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .data-stream {
+            animation: dataFlow 2s linear infinite;
+        }
+        
+        @keyframes dataFlow {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-cyan-600 via-blue-600 to-purple-700 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white/10 backdrop-blur-sm border-b border-white/20 p-4">
+        <div class="container mx-auto flex items-center justify-between">
+            <button onclick="goToMainMenu()" class="bg-white/20 backdrop-blur-sm rounded-full px-4 py-2 border border-white/30 hover:bg-white/30 transition-colors">
+                <span class="text-white font-semibold">← Volver</span>
+            </button>
+            <h1 class="title-font text-2xl text-white text-center flex-1">🧪 Laboratorio Virtual</h1>
+            <div class="bg-white/20 backdrop-blur-sm rounded-full px-4 py-2 border border-white/30">
+                <span class="text-white font-semibold">Experimentos: <span id="experimentCount">0/4</span></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Introducción -->
+        <div id="intro" class="text-center mb-8">
+            <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-8 border border-white/20 max-w-2xl mx-auto bounce-in">
+                <div class="text-6xl mb-4">🧪🤖</div>
+                <h2 class="title-font text-3xl text-white mb-4">¡Bienvenido al Laboratorio!</h2>
+                <p class="text-white/90 text-lg mb-6">Realiza experimentos virtuales con robots. Prueba diferentes sensores, programa movimientos y descubre cómo funcionan los robots en situaciones reales.</p>
+                <button onclick="startLab()" class="bg-cyan-500 text-white px-8 py-4 rounded-2xl text-xl font-bold hover:bg-cyan-400 transition-colors transform hover:scale-105">
+                    ¡Comenzar Experimentos! 🔬
+                </button>
+            </div>
+        </div>
+
+        <!-- Lista de Experimentos -->
+        <div id="experimentList" class="hidden mb-8">
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Experimento 1: Sensor de Distancia -->
+                <div class="experiment-card bg-white/15 backdrop-blur-sm rounded-3xl p-6 border border-white/20" data-experiment="distance">
+                    <div class="text-center">
+                        <div class="text-5xl mb-4">📏</div>
+                        <h3 class="title-font text-xl text-white mb-2">Sensor de Distancia</h3>
+                        <p class="text-white/80 text-sm mb-4">Prueba cómo el robot detecta obstáculos</p>
+                        <div class="bg-blue-500 text-white px-4 py-2 rounded-full text-sm font-semibold">
+                            ¡Experimentar!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Experimento 2: Sensor de Luz -->
+                <div class="experiment-card bg-white/15 backdrop-blur-sm rounded-3xl p-6 border border-white/20" data-experiment="light">
+                    <div class="text-center">
+                        <div class="text-5xl mb-4">💡</div>
+                        <h3 class="title-font text-xl text-white mb-2">Sensor de Luz</h3>
+                        <p class="text-white/80 text-sm mb-4">Observa cómo reacciona a diferentes niveles de luz</p>
+                        <div class="bg-yellow-500 text-white px-4 py-2 rounded-full text-sm font-semibold">
+                            ¡Experimentar!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Experimento 3: Programación de Movimientos -->
+                <div class="experiment-card bg-white/15 backdrop-blur-sm rounded-3xl p-6 border border-white/20" data-experiment="movement">
+                    <div class="text-center">
+                        <div class="text-5xl mb-4">🎯</div>
+                        <h3 class="title-font text-xl text-white mb-2">Programar Movimientos</h3>
+                        <p class="text-white/80 text-sm mb-4">Crea secuencias de movimiento para el robot</p>
+                        <div class="bg-green-500 text-white px-4 py-2 rounded-full text-sm font-semibold">
+                            ¡Experimentar!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Experimento 4: Simulación Completa -->
+                <div class="experiment-card bg-white/15 backdrop-blur-sm rounded-3xl p-6 border border-white/20" data-experiment="complete">
+                    <div class="text-center">
+                        <div class="text-5xl mb-4">🚀</div>
+                        <h3 class="title-font text-xl text-white mb-2">Misión Completa</h3>
+                        <p class="text-white/80 text-sm mb-4">Combina todos los sensores en una misión</p>
+                        <div class="bg-purple-500 text-white px-4 py-2 rounded-full text-sm font-semibold">
+                            ¡Experimentar!
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Área de Experimentación -->
+        <div id="experimentArea" class="hidden">
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Simulador del Robot -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-6 border border-white/20">
+                        <h3 class="title-font text-xl text-white mb-4 text-center">🤖 Simulador de Robot</h3>
+                        
+                        <div class="robot-simulator h-80 p-6 relative">
+                            <!-- Robot Avatar -->
+                            <div id="robotAvatar" class="robot-avatar absolute bottom-6 left-6 w-16 h-16 bg-blue-400 rounded-lg flex items-center justify-center text-2xl">
+                                🤖
+                            </div>
+                            
+                            <!-- Obstáculos y elementos del entorno -->
+                            <div id="obstacle1" class="absolute top-6 right-20 w-12 h-12 bg-red-400 rounded-lg flex items-center justify-center">
+                                🧱
+                            </div>
+                            
+                            <div id="lightSource" class="absolute top-6 left-20 w-12 h-12 bg-yellow-400 rounded-full flex items-center justify-center">
+                                💡
+                            </div>
+                            
+                            <div id="target" class="absolute bottom-6 right-6 w-12 h-12 bg-green-400 rounded-lg flex items-center justify-center">
+                                🎯
+                            </div>
+                            
+                            <!-- Rayos de sensores -->
+                            <div id="sensorRays" class="hidden">
+                                <div class="absolute w-1 h-20 bg-blue-300 opacity-50" style="left: 80px; bottom: 50px;"></div>
+                                <div class="absolute w-20 h-1 bg-blue-300 opacity-50" style="left: 80px; bottom: 70px;"></div>
+                            </div>
+                            
+                            <!-- Datos del sensor -->
+                            <div id="sensorData" class="absolute top-4 left-4 bg-black/50 text-white p-2 rounded text-sm hidden">
+                                <div>Distancia: <span id="distanceValue">--</span>cm</div>
+                                <div>Luz: <span id="lightValue">--</span>%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Panel de Control -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-6 border border-white/20">
+                        <h3 class="title-font text-xl text-white mb-4 text-center">🎮 Controles</h3>
+                        
+                        <div id="experimentControls">
+                            <!-- Controles específicos del experimento se cargarán aquí -->
+                        </div>
+                        
+                        <div class="mt-6">
+                            <button onclick="resetExperiment()" class="w-full bg-red-600 text-white py-3 rounded-2xl font-bold hover:bg-red-500 transition-colors">
+                                🔄 Reiniciar
+                            </button>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <button onclick="backToList()" class="w-full bg-gray-600 text-white py-3 rounded-2xl font-bold hover:bg-gray-500 transition-colors">
+                                ← Volver a experimentos
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resultados del Experimento -->
+        <div id="experimentResults" class="hidden mt-8">
+            <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-6 border border-white/20 max-w-2xl mx-auto experiment-result">
+                <div class="text-center">
+                    <div id="resultIcon" class="text-6xl mb-4">🎉</div>
+                    <h3 id="resultTitle" class="title-font text-2xl text-white mb-4">¡Experimento Completado!</h3>
+                    <p id="resultDescription" class="text-white/90 text-lg mb-6">
+                        Has aprendido cómo funciona el sensor de distancia. ¡Excelente trabajo!
+                    </p>
+                    <button onclick="completeExperiment()" class="bg-green-500 text-white px-6 py-3 rounded-2xl font-bold hover:bg-green-400 transition-colors">
+                        ✅ Continuar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Celebración Final -->
+        <div id="finalCelebration" class="hidden text-center">
+            <div class="bg-white/15 backdrop-blur-sm rounded-3xl p-8 border border-white/20 max-w-2xl mx-auto">
+                <div class="text-6xl mb-4">🎉🧪🤖</div>
+                <h2 class="title-font text-3xl text-white mb-4">¡Laboratorio Completado!</h2>
+                <p class="text-white/90 text-lg mb-6">¡Fantástico! Has completado todos los experimentos del laboratorio virtual. Ahora entiendes mejor cómo funcionan los robots y sus sensores. ¡Eres un verdadero científico robótico!</p>
+                <div class="flex justify-center space-x-4">
+                    <button onclick="restartLab()" class="bg-cyan-500 text-white px-6 py-3 rounded-2xl font-bold hover:bg-cyan-400 transition-colors">
+                        🔄 Repetir experimentos
+                    </button>
+                    <button onclick="goToMainMenu()" class="bg-red-500 text-white px-6 py-3 rounded-2xl font-bold hover:bg-red-400 transition-colors">
+                        🏠 Volver al menú
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let completedExperiments = new Set();
+        let currentExperiment = null;
+        
+        const experiments = {
+            distance: {
+                title: 'Sensor de Distancia',
+                icon: '📏',
+                description: 'Has aprendido cómo el robot detecta obstáculos usando ondas ultrasónicas. ¡Ahora sabes por qué los robots no chocan!',
+                controls: `
+                    <div class="space-y-4">
+                        <h4 class="text-white font-semibold mb-2">Activar Sensor:</h4>
+                        <button onclick="activateDistanceSensor()" class="control-button w-full bg-blue-500 text-white py-3 rounded-2xl font-bold hover:bg-blue-400">
+                            📡 Medir Distancia
+                        </button>
+                        <div class="bg-black/30 p-4 rounded-xl">
+                            <div class="text-white text-sm">
+                                <div>Estado: <span id="sensorStatus">Inactivo</span></div>
+                                <div>Distancia detectada: <span id="detectedDistance">-- cm</span></div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            light: {
+                title: 'Sensor de Luz',
+                icon: '💡',
+                description: 'Has descubierto cómo los robots pueden seguir la luz o detectar cambios en la iluminación. ¡Como las plantas que siguen al sol!',
+                controls: `
+                    <div class="space-y-4">
+                        <h4 class="text-white font-semibold mb-2">Control de Luz:</h4>
+                        <button onclick="toggleLight()" class="control-button w-full bg-yellow-500 text-white py-3 rounded-2xl font-bold hover:bg-yellow-400">
+                            💡 Encender/Apagar Luz
+                        </button>
+                        <button onclick="measureLight()" class="control-button w-full bg-orange-500 text-white py-3 rounded-2xl font-bold hover:bg-orange-400">
+                            📊 Medir Luz
+                        </button>
+                        <div class="bg-black/30 p-4 rounded-xl">
+                            <div class="text-white text-sm">
+                                <div>Luz ambiente: <span id="lightLevel">50%</span></div>
+                                <div>Sensor activo: <span id="lightSensorStatus">No</span></div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            movement: {
+                title: 'Programar Movimientos',
+                icon: '🎯',
+                description: 'Has aprendido a programar secuencias de movimiento. ¡Ahora puedes hacer que los robots bailen o vayan a lugares específicos!',
+                controls: `
+                    <div class="space-y-4">
+                        <h4 class="text-white font-semibold mb-2">Movimientos:</h4>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="moveRobot('up')" class="control-button bg-green-500 text-white py-2 rounded-xl font-bold hover:bg-green-400">
+                                ⬆️ Arriba
+                            </button>
+                            <button onclick="moveRobot('down')" class="control-button bg-green-500 text-white py-2 rounded-xl font-bold hover:bg-green-400">
+                                ⬇️ Abajo
+                            </button>
+                            <button onclick="moveRobot('left')" class="control-button bg-green-500 text-white py-2 rounded-xl font-bold hover:bg-green-400">
+                                ⬅️ Izquierda
+                            </button>
+                            <button onclick="moveRobot('right')" class="control-button bg-green-500 text-white py-2 rounded-xl font-bold hover:bg-green-400">
+                                ➡️ Derecha
+                            </button>
+                        </div>
+                        <button onclick="moveToTarget()" class="control-button w-full bg-purple-500 text-white py-3 rounded-2xl font-bold hover:bg-purple-400">
+                            🎯 Ir al Objetivo
+                        </button>
+                        <div class="bg-black/30 p-4 rounded-xl">
+                            <div class="text-white text-sm">
+                                <div>Posición: <span id="robotPosition">Inicio</span></div>
+                                <div>Movimientos: <span id="moveCount">0</span></div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            complete: {
+                title: 'Misión Completa',
+                icon: '🚀',
+                description: '¡Increíble! Has completado una misión completa combinando todos los sensores. ¡Eres un verdadero programador de robots!',
+                controls: `
+                    <div class="space-y-4">
+                        <h4 class="text-white font-semibold mb-2">Misión Autónoma:</h4>
+                        <button onclick="startMission()" class="control-button w-full bg-purple-600 text-white py-3 rounded-2xl font-bold hover:bg-purple-500">
+                            🚀 Iniciar Misión
+                        </button>
+                        <div class="bg-black/30 p-4 rounded-xl">
+                            <div class="text-white text-sm">
+                                <div>Estado: <span id="missionStatus">Esperando</span></div>
+                                <div>Progreso: <span id="missionProgress">0%</span></div>
+                                <div>Sensores activos: <span id="activeSensors">Ninguno</span></div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            }
+        };
+        
+        function startLab() {
+            document.getElementById('intro').classList.add('hidden');
+            document.getElementById('experimentList').classList.remove('hidden');
+            
+            // Añadir event listeners a las tarjetas de experimentos
+            const experimentCards = document.querySelectorAll('.experiment-card');
+            experimentCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    const experimentType = card.dataset.experiment;
+                    startExperiment(experimentType);
+                });
+            });
+            
+            updateExperimentCount();
+        }
+        
+        function startExperiment(experimentType) {
+            currentExperiment = experimentType;
+            const experiment = experiments[experimentType];
+            
+            document.getElementById('experimentList').classList.add('hidden');
+            document.getElementById('experimentArea').classList.remove('hidden');
+            
+            // Cargar controles específicos del experimento
+            document.getElementById('experimentControls').innerHTML = experiment.controls;
+            
+            // Resetear el simulador
+            resetSimulator();
+        }
+        
+        function resetSimulator() {
+            const robot = document.getElementById('robotAvatar');
+            robot.style.left = '24px';
+            robot.style.bottom = '24px';
+            robot.classList.remove('robot-moving');
+            
+            document.getElementById('sensorRays').classList.add('hidden');
+            document.getElementById('sensorData').classList.add('hidden');
+            
+            // Resetear elementos específicos
+            const lightSource = document.getElementById('lightSource');
+            lightSource.style.opacity = '1';
+        }
+        
+        function activateDistanceSensor() {
+            document.getElementById('sensorStatus').textContent = 'Activo';
+            document.getElementById('sensorRays').classList.remove('hidden');
+            document.getElementById('sensorData').classList.remove('hidden');
+            
+            // Simular medición de distancia
+            const distance = Math.floor(Math.random() * 50) + 20;
+            document.getElementById('detectedDistance').textContent = distance + ' cm';
+            document.getElementById('distanceValue').textContent = distance;
+            
+            // Activar animación de sensor
+            const rays = document.querySelectorAll('#sensorRays div');
+            rays.forEach(ray => ray.classList.add('sensor-active'));
+            
+            setTimeout(() => {
+                showExperimentResult();
+            }, 3000);
+        }
+        
+        function toggleLight() {
+            const lightSource = document.getElementById('lightSource');
+            const currentOpacity = lightSource.style.opacity || '1';
+            
+            if (currentOpacity === '1') {
+                lightSource.style.opacity = '0.3';
+                document.getElementById('lightLevel').textContent = '20%';
+            } else {
+                lightSource.style.opacity = '1';
+                document.getElementById('lightLevel').textContent = '80%';
+            }
+        }
+        
+        function measureLight() {
+            document.getElementById('lightSensorStatus').textContent = 'Sí';
+            
+            const lightSource = document.getElementById('lightSource');
+            lightSource.classList.add('sensor-active');
+            
+            setTimeout(() => {
+                showExperimentResult();
+            }, 2000);
+        }
+        
+        let moveCounter = 0;
+        
+        function moveRobot(direction) {
+            const robot = document.getElementById('robotAvatar');
+            const currentLeft = parseInt(robot.style.left) || 24;
+            const currentBottom = parseInt(robot.style.bottom) || 24;
+            
+            let newLeft = currentLeft;
+            let newBottom = currentBottom;
+            
+            switch (direction) {
+                case 'up':
+                    newBottom = Math.min(currentBottom + 40, 280);
+                    break;
+                case 'down':
+                    newBottom = Math.max(currentBottom - 40, 24);
+                    break;
+                case 'left':
+                    newLeft = Math.max(currentLeft - 40, 24);
+                    break;
+                case 'right':
+                    newLeft = Math.min(currentLeft + 40, 280);
+                    break;
+            }
+            
+            robot.style.left = newLeft + 'px';
+            robot.style.bottom = newBottom + 'px';
+            robot.classList.add('robot-moving');
+            
+            moveCounter++;
+            document.getElementById('moveCount').textContent = moveCounter;
+            document.getElementById('robotPosition').textContent = `(${newLeft}, ${newBottom})`;
+            
+            setTimeout(() => {
+                robot.classList.remove('robot-moving');
+            }, 500);
+        }
+        
+        function moveToTarget() {
+            const robot = document.getElementById('robotAvatar');
+            robot.style.left = '280px';
+            robot.style.bottom = '24px';
+            robot.classList.add('robot-moving');
+            
+            document.getElementById('robotPosition').textContent = 'Objetivo alcanzado';
+            
+            setTimeout(() => {
+                showExperimentResult();
+            }, 1000);
+        }
+        
+        function startMission() {
+            document.getElementById('missionStatus').textContent = 'En progreso';
+            document.getElementById('activeSensors').textContent = 'Distancia, Luz';
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 20;
+                document.getElementById('missionProgress').textContent = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    document.getElementById('missionStatus').textContent = 'Completada';
+                    setTimeout(showExperimentResult, 1000);
+                }
+            }, 800);
+            
+            // Activar efectos visuales
+            document.getElementById('sensorRays').classList.remove('hidden');
+            document.getElementById('sensorData').classList.remove('hidden');
+            
+            const robot = document.getElementById('robotAvatar');
+            robot.classList.add('robot-moving');
+        }
+        
+        function showExperimentResult() {
+            const experiment = experiments[currentExperiment];
+            
+            document.getElementById('resultIcon').textContent = experiment.icon;
+            document.getElementById('resultTitle').textContent = '¡' + experiment.title + ' Completado!';
+            document.getElementById('resultDescription').textContent = experiment.description;
+            
+            document.getElementById('experimentResults').classList.remove('hidden');
+        }
+        
+        function completeExperiment() {
+            completedExperiments.add(currentExperiment);
+            
+            // Marcar experimento como completado
+            const experimentCard = document.querySelector(`[data-experiment="${currentExperiment}"]`);
+            experimentCard.classList.add('completed');
+            experimentCard.onclick = null;
+            
+            document.getElementById('experimentResults').classList.add('hidden');
+            document.getElementById('experimentArea').classList.add('hidden');
+            document.getElementById('experimentList').classList.remove('hidden');
+            
+            updateExperimentCount();
+            
+            if (completedExperiments.size === 4) {
+                setTimeout(showFinalCelebration, 1000);
+            }
+        }
+        
+        function resetExperiment() {
+            resetSimulator();
+            
+            // Resetear contadores específicos
+            moveCounter = 0;
+            if (document.getElementById('moveCount')) {
+                document.getElementById('moveCount').textContent = '0';
+            }
+        }
+        
+        function backToList() {
+            document.getElementById('experimentArea').classList.add('hidden');
+            document.getElementById('experimentResults').classList.add('hidden');
+            document.getElementById('experimentList').classList.remove('hidden');
+        }
+        
+        function updateExperimentCount() {
+            document.getElementById('experimentCount').textContent = `${completedExperiments.size}/4`;
+        }
+        
+        function showFinalCelebration() {
+            document.getElementById('experimentList').classList.add('hidden');
+            document.getElementById('finalCelebration').classList.remove('hidden');
+        }
+        
+        function restartLab() {
+            completedExperiments.clear();
+            
+            // Restaurar tarjetas de experimentos
+            const experimentCards = document.querySelectorAll('.experiment-card');
+            experimentCards.forEach(card => {
+                card.classList.remove('completed');
+                card.onclick = () => {
+                    const experimentType = card.dataset.experiment;
+                    startExperiment(experimentType);
+                };
+            });
+            
+            updateExperimentCount();
+            
+            document.getElementById('finalCelebration').classList.add('hidden');
+            document.getElementById('experimentList').classList.remove('hidden');
+        }
+        
+        function goToMainMenu() {
+            window.location.href = 'index.html?goto=main';
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateExperimentCount();
+        });
+    </script>
+</body>
+</html>
